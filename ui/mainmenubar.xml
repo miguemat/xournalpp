@@ -698,6 +698,10 @@
      <attribute name="label" translatable="yes">OCR Live settings…</attribute>
      <attribute name="action">win.ocr-live-settings</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Hand cursor…</attribute>
+     <attribute name="action">win.hand-cursor-settings</attribute>
+    </item>
    </section>
    <section>
     <submenu>

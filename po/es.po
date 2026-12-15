@@ -5090,3 +5090,95 @@ msgstr "Mano con lápiz (mano derecha)"
 msgctxt "stylus cursor is a hand holding a pen"
 msgid "Hand with pen (left hand)"
 msgstr "Mano con lápiz (mano izquierda)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Hand cursor…"
+msgstr "Cursor de mano…"
+
+#: aula-ciencias (cursor de mano)
+msgid "Hand cursor"
+msgstr "Cursor de mano"
+
+#: aula-ciencias (cursor de mano)
+msgid "Normal cursor (no hand)"
+msgstr "Cursor normal (sin mano)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Hand with pen (right hand)"
+msgstr "Mano con lápiz (mano derecha)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Hand with pen (left hand)"
+msgstr "Mano con lápiz (mano izquierda)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Pen cursor"
+msgstr "Cursor del lápiz"
+
+#: aula-ciencias (cursor de mano)
+msgid "Choose the image of the hand"
+msgstr "Elige la imagen de la mano"
+
+#: aula-ciencias (cursor de mano)
+msgid "SVG or picture of a hand"
+msgstr "SVG o imagen de una mano"
+
+#: aula-ciencias (cursor de mano)
+msgid "Default hand"
+msgstr "Mano por defecto"
+
+#: aula-ciencias (cursor de mano)
+msgid "Image of the hand"
+msgstr "Imagen de la mano"
+
+#: aula-ciencias (cursor de mano)
+msgid "Click on the tip of the pen to mark where the ink comes out."
+msgstr "Haz clic sobre la punta del lápiz para marcar dónde sale la tinta."
+
+#: aula-ciencias (cursor de mano)
+msgid "Use the tip marked in the SVG"
+msgstr "Usar la punta marcada en el SVG"
+
+#: aula-ciencias (cursor de mano)
+msgid "Paint the body of the pen with the color of the tool"
+msgstr "Pintar el cuerpo del lápiz con el color de la herramienta"
+
+#: aula-ciencias (cursor de mano)
+msgid "Width of the cursor (pixels)"
+msgstr "Ancho del cursor (píxeles)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Color for the preview"
+msgstr "Color para la vista previa"
+
+#: aula-ciencias (cursor de mano)
+msgid "Could not load the image: "
+msgstr "No se pudo cargar la imagen: "
+
+#: aula-ciencias (cursor de mano)
+msgid "This SVG has no element with id=\"hotspot\": click on the tip of the pen. Add class=\"punta\" and class=\"cuerpo\" to the parts that should take the color of the tool."
+msgstr "Este SVG no tiene un elemento con id=\"hotspot\": haz clic sobre la punta del lápiz. Añade class=\"punta\" y class=\"cuerpo\" a las partes que deben tomar el color de la herramienta."
+
+#: aula-ciencias (cursor de mano)
+msgid "Picture: click on the tip of the pen. A small dot of the tool color is drawn at the tip (use an SVG to color the pen itself)."
+msgstr "Imagen: haz clic sobre la punta del lápiz. Se dibuja un pequeño punto del color de la herramienta en la punta (usa un SVG para colorear el propio lápiz)."
+
+#: aula-ciencias (cursor de mano)
+msgid "Default hand (Xournal++ Aula)"
+msgstr "Mano por defecto (Xournal++ Aula)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Could not read the file"
+msgstr "No se pudo leer el archivo"
+
+#: aula-ciencias (cursor de mano)
+msgid "Invalid SVG file"
+msgstr "Archivo SVG no válido"
+
+#: aula-ciencias (cursor de mano)
+msgid "The SVG file has no size (add width and height, or a viewBox)"
+msgstr "El archivo SVG no tiene tamaño (añade width y height, o un viewBox)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Could not read the image"
+msgstr "No se pudo leer la imagen"

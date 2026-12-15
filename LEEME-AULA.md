@@ -66,14 +66,42 @@ La configuración se guarda aparte, en `ocrlive.ini` dentro de la carpeta de con
 
 ### 3. Cursor "mano con lápiz"
 
-Es un dibujo original de una mano que sostiene un lápiz:
+El cursor por defecto es una mano derecha escribiendo con rotulador, dibujada por el autor de esta versión y
+vectorizada en `resources/cursors/mano-rotulador.svg`.
 
-- la **punta del lápiz** es el punto exacto donde empieza la tinta;
-- la punta toma el **color de la herramienta** activa;
-- se ve también al mover el ratón sin escribir, lo que sirve para clases grabadas.
+- La **punta del rotulador** es el punto exacto donde sale la tinta.
+- La punta toma el **color de la herramienta** y, si se activa la opción, **todo el cuerpo del rotulador** también.
+- Hay versión para mano derecha y para mano izquierda; la izquierda se genera como espejo automático.
+- Se ve también al mover el ratón sin escribir, lo que sirve para clases grabadas.
 
-Para activarlo: *Editar → Preferencias → Vista → Icono del cursor para el lápiz → Mano con lápiz (mano derecha /
-mano izquierda)*.
+Todo se configura en *Herramientas → Cursor de mano…*:
+
+- **Cursor del lápiz**: normal, mano derecha o mano izquierda.
+- **Imagen de la mano**: la mano por defecto o una propia en **SVG, PNG o JPG**.
+- **Vista previa**: muestra la mano con una línea de tinta. **Haz clic sobre la punta** para marcar dónde sale la tinta.
+- **Pintar el cuerpo del lápiz con el color de la herramienta**.
+- **Ancho del cursor** (48–256 píxeles) y un color para probar la vista previa.
+
+#### Cómo preparar tu propia mano en SVG
+
+Con Inkscape u otro editor, añade estas marcas a tu dibujo:
+
+| Marca | Efecto |
+|---|---|
+| `class="punta"` | se pinta con el color de la herramienta |
+| `class="punta-oscura"` | se pinta con un tono más oscuro de ese color |
+| `class="cuerpo"` | se pinta con el color de la herramienta si la opción está activada |
+| `class="cuerpo-oscuro"` | igual que `cuerpo`, pero más oscuro |
+| `id="hotspot"` | un círculo pequeño e invisible en la punta: su centro es el punto donde sale la tinta |
+
+Si el SVG no tiene `id="hotspot"`, o si subes un PNG o JPG, basta con hacer clic sobre la punta en la vista previa.
+Una imagen PNG o JPG no tiene piezas separadas, así que no se puede colorear el lápiz entero: en su lugar se dibuja
+un pequeño punto del color de la herramienta en la punta.
+
+La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de configuración de Xournal++.
+
+> Algunos sistemas limitan el tamaño de los cursores. Si en tu equipo la mano se ve recortada o pequeña, ajusta el
+> ancho en el diálogo.
 
 ## Cómo generar el instalador de Windows
 
@@ -95,9 +123,10 @@ mano izquierda)*.
 
 ## Para desarrolladores
 
-- Código nuevo: `src/core/control/ocr/`, `src/core/gui/dialog/OcrLiveDialog.*`, `resources/ocr/`, y el cursor en
+- Código nuevo: `src/core/control/ocr/`, `src/core/gui/dialog/OcrLiveDialog.*`, `resources/ocr/`; el cursor en
+  `src/core/gui/handcursor/`, `src/core/gui/dialog/HandCursorDialog.*`, `resources/cursors/` y
   `src/core/gui/XournalppCursor.cpp`.
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
-- Tests: `test/unit_tests/control/OcrLiveTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`.
-  En Linux pasan 145 de 145 con AddressSanitizer y UBSan.
+- Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en
+  `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`. En Linux pasan 150 de 150 con AddressSanitizer y UBSan.

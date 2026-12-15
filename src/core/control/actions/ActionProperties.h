@@ -22,6 +22,7 @@
 #include "gui/SearchBar.h"
 #include "gui/XournalView.h"
 #include "control/ocr/OcrLiveController.h"
+#include "gui/dialog/HandCursorDialog.h"
 #include "gui/dialog/OcrLiveDialog.h"
 #include "gui/dialog/RenameLayerDialog.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
@@ -1162,4 +1163,12 @@ struct ActionProperties<Action::OCR_LIVE_SETTINGS> {
 template <>
 struct ActionProperties<Action::OCR_LIVE_CONVERT> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->getOcrLiveController()->flush(); }
+};
+
+template <>
+struct ActionProperties<Action::HAND_CURSOR_SETTINGS> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        xoj::popup::PopupWindowWrapper<xoj::handcursor::HandCursorDialog> popup(ctrl->getGladeSearchPath(), ctrl);
+        popup.show(ctrl->getGtkWindow());
+    }
 };

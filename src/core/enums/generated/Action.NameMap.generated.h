@@ -124,4 +124,5 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "position-highlighting",
         "ocr-live",
         "ocr-live-settings",
-        "ocr-live-convert"};
+        "ocr-live-convert",
+        "hand-cursor-settings"};

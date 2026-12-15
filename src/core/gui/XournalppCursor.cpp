@@ -15,8 +15,10 @@
 #include "control/settings/Settings.h"       // for Settings
 #include "control/settings/SettingsEnums.h"  // for STYLUS_CURSOR_BIG, STYLU...
 #include "control/zoom/ZoomControl.h"        // for ZoomControl
+#include "gui/GladeSearchpath.h"             // for GladeSearchpath
 #include "gui/MainWindow.h"                  // for MainWindow
 #include "util/Color.h"                      // for argb_to_GdkRGBA, rgb_to_...
+#include "util/StringUtils.h"                // for char_cast
 #include "util/safe_casts.h"                 // for ceil_cast
 
 #include "XournalView.h"  // for XournalView
@@ -76,6 +78,8 @@ cursorStruct cssCursors[CRSR_END_OF_CURSORS];
 
 
 XournalppCursor::XournalppCursor(Control* control): control(control) {
+    handSettings.load(xoj::handcursor::HandCursorSettings::defaultFile());
+
     // clang-format off
 	// NOTE: Go ahead and use a fancy css cursor... but specify a common backup cursor.
 	cssCursors[CRSR_nullptr                ] = 	{"",""};
@@ -564,18 +568,66 @@ void drawHandWithPen(cairo_t* cr, double tipR, double tipG, double tipB) {
 }
 }  // namespace
 
+auto XournalppCursor::getDefaultHandFile() const -> fs::path {
+    if (auto* glade = control->getGladeSearchPath()) {
+        return glade->getFirstSearchPath() / ".." / "resources" / "cursors" / "mano-rotulador.svg";
+    }
+    return {};
+}
+
+void XournalppCursor::setHandCursorSettings(xoj::handcursor::HandCursorSettings settings) {
+    handSettings = std::move(settings);
+    handSettings.save(xoj::handcursor::HandCursorSettings::defaultFile());
+    handImage.reset();
+    handImageFailed = false;
+    handVersion++;
+    updateCursor();
+}
+
+auto XournalppCursor::ensureHandImage() -> const xoj::handcursor::HandImage* {
+    if (handImage || handImageFailed) {
+        return handImage.get();
+    }
+    std::string error;
+    const fs::path file = handSettings.file.empty() ? getDefaultHandFile() : handSettings.file;
+    handImage = xoj::handcursor::HandImage::load(file, error);
+    if (!handImage && !handSettings.file.empty()) {
+        g_warning("Hand cursor: could not load %s (%s), using the default hand", char_cast(file.u8string().c_str()),
+                  error.c_str());
+        handImage = xoj::handcursor::HandImage::load(getDefaultHandFile(), error);
+    }
+    if (!handImage) {
+        g_warning("Hand cursor: could not load the hand image (%s), using the built-in drawing", error.c_str());
+        handImageFailed = true;
+    }
+    return handImage.get();
+}
+
 auto XournalppCursor::getHandWithPenCursor(bool leftHand) -> GdkCursor* {
     auto irgb = control->getToolHandler()->getColor();
     if (const auto& params = control->getSettings()->getRecolorParameters(); params.recolorizeMainView) {
         irgb = params.recolor.convertColor(irgb);
     }
-    const gulong flavour = (static_cast<gulong>(uint32_t(irgb)) & 0xffffffU) << 1U | (leftHand ? 1U : 0U);
+    // gulong may be 32 bits wide (Windows): 24 bits of color, 1 for the hand, 7 for the settings version
+    const gulong flavour = (static_cast<gulong>(uint32_t(irgb)) & 0xffffffU) | (leftHand ? 1UL << 24U : 0UL) |
+                           (static_cast<gulong>(handVersion & 0x7fU) << 25U);
     if (CRSR_HAND_WITH_PEN == this->currentCursor && flavour == this->currentCursorFlavour) {
         return nullptr;  // cursor already set
     }
     this->currentCursor = CRSR_HAND_WITH_PEN;
     this->currentCursorFlavour = flavour;
 
+    const auto* image = ensureHandImage();
+    if (!image) {
+        return createBuiltinHandCursor(leftHand, irgb);
+    }
+    auto rendered = image->render(handSettings.size, irgb, handSettings.colorBody, handSettings.tip, leftHand);
+    // The hotspot is the pen tip, so that the ink starts exactly under the tip
+    return gdk_cursor_new_from_surface(gdk_display_get_default(), rendered.surface.get(), rendered.tipX,
+                                       rendered.tipY);
+}
+
+GdkCursor* XournalppCursor::createBuiltinHandCursor(bool leftHand, Color irgb) {
     constexpr int SIZE = 96;  // pixels
     constexpr double SCALE = SIZE / HAND_BOX;
     cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, SIZE, SIZE);
@@ -590,7 +642,6 @@ auto XournalppCursor::getHandWithPenCursor(bool leftHand) -> GdkCursor* {
     drawHandWithPen(cr, drgb.red, drgb.green, drgb.blue);
     cairo_destroy(cr);
 
-    // The hotspot is the pen tip, so that the ink starts exactly under the tip
     const double tipX = leftHand ? SIZE - HAND_TIP * SCALE : HAND_TIP * SCALE;
     const double tipY = SIZE - HAND_TIP * SCALE;
     GdkCursor* cursor = gdk_cursor_new_from_surface(gdk_display_get_default(), surface, tipX, tipY);

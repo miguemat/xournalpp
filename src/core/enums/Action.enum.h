@@ -182,6 +182,8 @@ enum class Action : size_t {
     OCR_LIVE_SETTINGS,  ///< Opens the OCR Live settings dialog
     OCR_LIVE_CONVERT,   ///< Converts the pending line immediately
 
+    HAND_CURSOR_SETTINGS,  ///< Opens the dialog of the "hand with pen" cursor
+
     // Keep this last value
     ENUMERATOR_COUNT
 };

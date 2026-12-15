@@ -11,11 +11,17 @@
 
 #pragma once
 
+#include <memory>  // for unique_ptr
+#include <string>  // for string
+
 #include <gdk/gdk.h>  // for GdkCursor
 #include <glib.h>     // for guint, gulong
 
 #include "control/tools/CursorSelectionType.h"  // for CursorSelectionType
+#include "gui/handcursor/HandCursor.h"           // for HandCursorSettings, HandImage
 #include "gui/inputdevices/InputEvents.h"       // for InputDeviceClass, INP...
+
+#include "filesystem.h"  // for path
 
 class Control;
 
@@ -38,6 +44,13 @@ public:
     void setRotationAngle(double angle);
     void setMirror(bool mirror);
 
+    /// Settings of the "hand with pen" cursor
+    auto getHandCursorSettings() const -> const xoj::handcursor::HandCursorSettings& { return handSettings; }
+    /// Apply (and save) new settings of the hand cursor
+    void setHandCursorSettings(xoj::handcursor::HandCursorSettings settings);
+    /// The default hand image shipped with Xournal++
+    auto getDefaultHandFile() const -> fs::path;
+
 private:
     void setCursor(guint id);
 
@@ -50,6 +63,10 @@ private:
     GdkCursor* createHighlighterOrPenCursor(double alpha);
     /// Hand holding a pen, with the pen tip on the hotspot
     GdkCursor* getHandWithPenCursor(bool leftHand);
+    /// Fallback drawing if the hand image cannot be loaded
+    GdkCursor* createBuiltinHandCursor(bool leftHand, Color color);
+    /// Load the hand image of the settings (or the default one), if not done yet
+    auto ensureHandImage() -> const xoj::handcursor::HandImage*;
     GdkCursor* createCustomDrawDirCursor(int size, bool shift, bool ctrl);
 
 private:
@@ -77,4 +94,9 @@ private:
     // for resizing rotated/mirrored selections
     double angle = 0;
     bool mirror = false;
+
+    xoj::handcursor::HandCursorSettings handSettings;
+    std::unique_ptr<xoj::handcursor::HandImage> handImage;
+    bool handImageFailed = false;
+    unsigned handVersion = 0;  ///< Incremented when the settings change, to rebuild the cursor
 };
