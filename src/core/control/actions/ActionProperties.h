@@ -21,6 +21,8 @@
 #include "gui/MainWindow.h"
 #include "gui/SearchBar.h"
 #include "gui/XournalView.h"
+#include "control/ocr/OcrLiveController.h"
+#include "gui/dialog/OcrLiveDialog.h"
 #include "gui/dialog/RenameLayerDialog.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
 #include "model/Document.h"
@@ -1136,4 +1138,28 @@ struct ActionProperties<Action::POSITION_HIGHLIGHTING> {
         bool enable = g_variant_get_boolean(p);
         ctrl->getSettings()->setHighlightPosition(enable);
     }
+};
+
+template <>
+struct ActionProperties<Action::OCR_LIVE> {
+    using state_type = bool;
+    static state_type initialState(Control* ctrl) { return ctrl->getOcrLiveController()->isEnabled(); }
+    static void callback(GSimpleAction* ga, GVariant* p, Control* ctrl) {
+        g_simple_action_set_state(ga, p);
+        ctrl->getOcrLiveController()->setEnabled(g_variant_get_boolean(p));
+    }
+};
+
+template <>
+struct ActionProperties<Action::OCR_LIVE_SETTINGS> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        xoj::popup::PopupWindowWrapper<xoj::ocr::OcrLiveDialog> popup(ctrl->getGladeSearchPath(),
+                                                                      ctrl->getOcrLiveController());
+        popup.show(ctrl->getGtkWindow());
+    }
+};
+
+template <>
+struct ActionProperties<Action::OCR_LIVE_CONVERT> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->getOcrLiveController()->flush(); }
 };

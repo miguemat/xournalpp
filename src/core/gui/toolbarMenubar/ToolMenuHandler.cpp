@@ -407,6 +407,7 @@ void ToolMenuHandler::initToolItems() {
 
     emplaceCustomItemTgl("SETSQUARE", Cat::MISC, Action::SETSQUARE, "setsquare", _("Setsquare"));
     emplaceCustomItemTgl("COMPASS", Cat::MISC, Action::COMPASS, "compass", _("Compass"));
+    emplaceCustomItemTgl("OCR_LIVE", Cat::MISC, Action::OCR_LIVE, "ocr-live", _("OCR Live (handwriting to text)"));
 
     emplaceCustomItemTgl("TOGGLE_TOUCH_DRAWING", Cat::MISC, Action::TOGGLE_TOUCH_DRAWING, "touch-drawing",
                          _("Toggle Touch Drawing"));

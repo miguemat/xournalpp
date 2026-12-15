@@ -11,7 +11,8 @@
 
 #pragma once
 
-#include <cstddef>   // for size_t
+#include <cstddef>     // for size_t
+#include <functional>  // for function
 #include <memory>    // for unique_ptr
 #include <optional>  // for optional
 #include <string>    // for string, allocator
@@ -69,8 +70,14 @@ class ZoomControl;
 class ToolMenuHandler;
 class XojFont;
 class XojPdfRectangle;
+class Layer;
+class Stroke;
 class ActionDatabase;
 class NavigationHistory;
+
+namespace xoj::ocr {
+class OcrLiveController;
+}
 
 class Control:
         public ToolListener,
@@ -323,6 +330,14 @@ public:
     PluginController* getPluginController() const;
     const Palette& getPalette() const;
 
+    /// OCR Live: live conversion of handwriting to text
+    xoj::ocr::OcrLiveController* getOcrLiveController() const;
+
+    /// Called whenever a pen or highlighter stroke has been added to a page by the stroke tool
+    using StrokeFinishedListener = std::function<void(const PageRef& page, Layer* layer, Stroke* stroke)>;
+    void addStrokeFinishedListener(StrokeFinishedListener listener);
+    void fireStrokeFinished(const PageRef& page, Layer* layer, Stroke* stroke);
+
     /**
      * Show floating toolbox at specified coordinates
      * @param x x coordinate relative to main window
@@ -564,4 +579,7 @@ private:
 
     // Keep after the ActionDatabase so it is destroyed first: ~AudioController refers to the ActionDatabase
     std::unique_ptr<AudioController> audioController;
+
+    std::vector<StrokeFinishedListener> strokeFinishedListeners;
+    std::unique_ptr<xoj::ocr::OcrLiveController> ocrLive;
 };

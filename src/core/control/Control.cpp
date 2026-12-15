@@ -118,6 +118,7 @@
 #include "PageBackgroundChangeController.h"  // for Page...
 #include "PrintHandler.h"                    // for print
 #include "UndoRedoController.h"              // for Undo...
+#include "control/ocr/OcrLiveController.h"   // for OcrLiveController
 #include "config-dev.h"                      // for SETT...
 #include "config.h"                          // for PROJ...
 
@@ -174,9 +175,30 @@ Control::Control(GApplication* gtkApp, GladeSearchpath* gladeSearchPath): gtkApp
 
     this->pluginController = new PluginController(this);
     this->pluginController->registerToolbar();
+
+    this->ocrLive = std::make_unique<xoj::ocr::OcrLiveController>(this);
+    addStrokeFinishedListener([this](const PageRef& page, Layer* layer, Stroke* stroke) {
+        this->ocrLive->onStrokeFinished(page, layer, stroke);
+    });
+}
+
+auto Control::getOcrLiveController() const -> xoj::ocr::OcrLiveController* { return this->ocrLive.get(); }
+
+void Control::addStrokeFinishedListener(StrokeFinishedListener listener) {
+    this->strokeFinishedListeners.push_back(std::move(listener));
+}
+
+void Control::fireStrokeFinished(const PageRef& page, Layer* layer, Stroke* stroke) {
+    for (auto& listener: this->strokeFinishedListeners) {
+        listener(page, layer, stroke);
+    }
 }
 
 Control::~Control() {
+    // Stop OCR Live first: it refers to the document and the undo handler
+    this->strokeFinishedListeners.clear();
+    this->ocrLive.reset();
+
     g_source_remove(this->changeTimout);
     this->enableAutosave(false);
 

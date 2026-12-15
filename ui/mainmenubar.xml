@@ -684,6 +684,22 @@
     </item>
    </section>
    <section>
+    <item>
+     <attribute name="label" translatable="yes">OCR _Live (handwriting to text)</attribute>
+     <attribute name="action">win.ocr-live</attribute>
+     <attribute name="accel">F7</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Convert the current line now</attribute>
+     <attribute name="action">win.ocr-live-convert</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;k</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">OCR Live settings…</attribute>
+     <attribute name="action">win.ocr-live-settings</attribute>
+    </item>
+   </section>
+   <section>
     <submenu>
      <attribute name="label" translatable="yes">Pen _Options</attribute>
      <section id="menu11">

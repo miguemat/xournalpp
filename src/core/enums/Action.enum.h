@@ -177,6 +177,11 @@ enum class Action : size_t {
     // Miscellaneous
     POSITION_HIGHLIGHTING,
 
+    // OCR Live (handwriting to text)
+    OCR_LIVE,           ///< Action whose state is whether OCR Live is enabled
+    OCR_LIVE_SETTINGS,  ///< Opens the OCR Live settings dialog
+    OCR_LIVE_CONVERT,   ///< Converts the pending line immediately
+
     // Keep this last value
     ENUMERATOR_COUNT
 };
