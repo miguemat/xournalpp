@@ -307,7 +307,8 @@ void SettingsDialog::customStylusIconTypeChanged() {
     GtkWidget* cbStylusCursorType = builder.get("cbStylusCursorType");
     int stylusCursorType = gtk_combo_box_get_active(GTK_COMBO_BOX(cbStylusCursorType));
     bool showCursorHighlightOptions =
-            (stylusCursorType != STYLUS_CURSOR_NONE && stylusCursorType != STYLUS_CURSOR_ARROW);
+            (stylusCursorType != STYLUS_CURSOR_NONE && stylusCursorType != STYLUS_CURSOR_ARROW &&
+             stylusCursorType != STYLUS_CURSOR_HAND && stylusCursorType != STYLUS_CURSOR_HAND_LEFT);
     gtk_widget_set_sensitive(builder.get("highlightCursorGrid"), showCursorHighlightOptions);
 }
 
@@ -568,6 +569,12 @@ void SettingsDialog::load() {
             break;
         case STYLUS_CURSOR_ARROW:
             gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 3);
+            break;
+        case STYLUS_CURSOR_HAND:
+            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 4);
+            break;
+        case STYLUS_CURSOR_HAND_LEFT:
+            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 5);
             break;
         case STYLUS_CURSOR_DOT:
         default:
@@ -858,6 +865,12 @@ void SettingsDialog::save() {
             break;
         case 3:
             settings->setStylusCursorType(STYLUS_CURSOR_ARROW);
+            break;
+        case 4:
+            settings->setStylusCursorType(STYLUS_CURSOR_HAND);
+            break;
+        case 5:
+            settings->setStylusCursorType(STYLUS_CURSOR_HAND_LEFT);
             break;
         case 1:
         default:

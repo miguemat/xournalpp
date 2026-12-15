@@ -15,6 +15,12 @@ auto stylusCursorTypeFromString(const std::string& stylusCursorTypeStr) -> Stylu
     if (stylusCursorTypeStr == "arrow") {
         return STYLUS_CURSOR_ARROW;
     }
+    if (stylusCursorTypeStr == "hand") {
+        return STYLUS_CURSOR_HAND;
+    }
+    if (stylusCursorTypeStr == "handLeft") {
+        return STYLUS_CURSOR_HAND_LEFT;
+    }
     g_warning("Settings::Unknown stylus cursor type: %s\n", stylusCursorTypeStr.c_str());
     return STYLUS_CURSOR_DOT;
 }

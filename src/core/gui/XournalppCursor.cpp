@@ -58,6 +58,7 @@ enum AVAILABLECURSORS {
     CRSR_DRAWDIRSHIFTCTRL,  // "
     CRSR_RESIZE,
     CRSR_ALIAS,
+    CRSR_HAND_WITH_PEN,
 
     CRSR_END_OF_CURSORS
 };
@@ -105,6 +106,7 @@ XournalppCursor::XournalppCursor(Control* control): control(control) {
 	cssCursors[CRSR_DRAWDIRSHIFTCTRL    ] = 	{"",""};			// "
     cssCursors[CRSR_RESIZE              ] =     {"",""};            // "
     cssCursors[CRSR_ALIAS               ] =     {"alias", ""};
+    cssCursors[CRSR_HAND_WITH_PEN       ] =     {"",""};            // custom cursor
 };
 // clang-format on
 
@@ -285,7 +287,13 @@ void XournalppCursor::updateCursor() {
             setCursor(CRSR_DEFAULT);
         } else if (type == TOOL_PEN || type == TOOL_HIGHLIGHTER || type == TOOL_LASER_POINTER_PEN ||
                    type == TOOL_LASER_POINTER_HIGHLIGHTER) {
-            if (this->inputDevice == INPUT_DEVICE_MOUSE && !this->mouseDown) {
+            const auto stylusCursor = control->getSettings()->getStylusCursorType();
+            const bool handCursor = (stylusCursor == STYLUS_CURSOR_HAND || stylusCursor == STYLUS_CURSOR_HAND_LEFT) &&
+                                    (type == TOOL_PEN || type == TOOL_LASER_POINTER_PEN);
+            if (handCursor) {
+                // The hand follows the mouse too, so that it can be seen before writing (e.g. in a video lesson)
+                cursor = getHandWithPenCursor(stylusCursor == STYLUS_CURSOR_HAND_LEFT);
+            } else if (this->inputDevice == INPUT_DEVICE_MOUSE && !this->mouseDown) {
                 // mouse and not pressed
                 setCursor(CRSR_ARROW);
             } else {
@@ -444,11 +452,150 @@ auto XournalppCursor::getPenCursor() -> GdkCursor* {
         setCursor(CRSR_ARROW);
         return nullptr;
     }
+    if (const auto type = control->getSettings()->getStylusCursorType();
+        type == STYLUS_CURSOR_HAND || type == STYLUS_CURSOR_HAND_LEFT) {
+        return getHandWithPenCursor(type == STYLUS_CURSOR_HAND_LEFT);
+    }
     if ((control->getSettings()->getStylusCursorType() != STYLUS_CURSOR_NONE) && this->drawDirActive) {
         return createCustomDrawDirCursor(48, this->drawDirShift, this->drawDirCtrl);
     }
 
     return createHighlighterOrPenCursor(1.0);
+}
+
+namespace {
+/// Rounded segment from (x1, y1) to (x2, y2), of radius r
+void addCapsule(cairo_t* cr, double x1, double y1, double x2, double y2, double r) {
+    const double a = std::atan2(y2 - y1, x2 - x1);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x2, y2, r, a - M_PI / 2, a + M_PI / 2);
+    cairo_arc(cr, x1, y1, r, a + M_PI / 2, a + 3 * M_PI / 2);
+    cairo_close_path(cr);
+}
+
+void fillAndOutline(cairo_t* cr, double r, double g, double b, double lineWidth) {
+    cairo_set_source_rgb(cr, r, g, b);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgb(cr, 0.30, 0.20, 0.15);
+    cairo_set_line_width(cr, lineWidth);
+    cairo_stroke(cr);
+}
+
+/**
+ * Draw a right hand holding a pen, in a 128x128 box. The pen tip is at (HAND_TIP, 128 - HAND_TIP).
+ * Original drawing made for Xournal++.
+ */
+constexpr double HAND_BOX = 128;
+constexpr double HAND_TIP = 4;
+
+void drawHandWithPen(cairo_t* cr, double tipR, double tipG, double tipB) {
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+
+    const double ang = -44.0 * M_PI / 180.0;  // direction of the pen, from the tip
+    const double ux = std::cos(ang), uy = std::sin(ang);
+    const double px = -uy, py = ux;
+    const double tx = HAND_TIP, ty = HAND_BOX - HAND_TIP;
+    // Point at distance d along the pen and offset o across it
+    auto X = [&](double d, double o) { return tx + ux * d + px * o; };
+    auto Y = [&](double d, double o) { return ty + uy * d + py * o; };
+
+    const double skin[3] = {0.98, 0.80, 0.66};
+    const double skinShadow[3] = {0.90, 0.68, 0.54};
+
+    // Sleeve
+    cairo_save(cr);
+    cairo_translate(cr, X(116, 16), Y(116, 16));
+    cairo_rotate(cr, ang - 10.0 * M_PI / 180.0);
+    cairo_rectangle(cr, -4, -19, 20, 38);
+    cairo_restore(cr);
+    fillAndOutline(cr, 0.20, 0.42, 0.75, 2.0);
+
+    // Back of the hand
+    cairo_save(cr);
+    cairo_translate(cr, X(86, 13), Y(86, 13));
+    cairo_rotate(cr, ang - 8.0 * M_PI / 180.0);
+    cairo_scale(cr, 31, 23);
+    cairo_arc(cr, 0, 0, 1, 0, 2 * M_PI);
+    cairo_restore(cr);
+    fillAndOutline(cr, skin[0], skin[1], skin[2], 2.0);
+
+    // Pen body, grip and cone
+    auto quad = [&](double d1, double d2, double half) {
+        cairo_move_to(cr, X(d1, -half), Y(d1, -half));
+        cairo_line_to(cr, X(d2, -half), Y(d2, -half));
+        cairo_line_to(cr, X(d2, half), Y(d2, half));
+        cairo_line_to(cr, X(d1, half), Y(d1, half));
+        cairo_close_path(cr);
+    };
+    quad(20, 104, 5);
+    fillAndOutline(cr, 0.12, 0.25, 0.55, 1.6);
+    quad(20, 34, 5);
+    fillAndOutline(cr, 0.75, 0.78, 0.82, 1.6);
+    cairo_move_to(cr, X(0, 0), Y(0, 0));
+    cairo_line_to(cr, X(20, -5), Y(20, -5));
+    cairo_line_to(cr, X(20, 5), Y(20, 5));
+    cairo_close_path(cr);
+    fillAndOutline(cr, 0.93, 0.86, 0.72, 1.6);
+    // Tip in the color of the tool
+    cairo_move_to(cr, X(0, 0), Y(0, 0));
+    cairo_line_to(cr, X(7, -1.9), Y(7, -1.9));
+    cairo_line_to(cr, X(7, 1.9), Y(7, 1.9));
+    cairo_close_path(cr);
+    cairo_set_source_rgb(cr, tipR, tipG, tipB);
+    cairo_fill(cr);
+
+    // Fingers: middle finger below the pen, thumb above, index finger on top of the pen
+    addCapsule(cr, X(72, 20), Y(72, 20), X(42, 9), Y(42, 9), 7.0);
+    fillAndOutline(cr, skinShadow[0], skinShadow[1], skinShadow[2], 1.8);
+    addCapsule(cr, X(70, -10), Y(70, -10), X(46, -8), Y(46, -8), 6.5);
+    fillAndOutline(cr, skin[0], skin[1], skin[2], 1.8);
+    addCapsule(cr, X(80, 0), Y(80, 0), X(38, 0), Y(38, 0), 7.5);
+    fillAndOutline(cr, skin[0], skin[1], skin[2], 1.8);
+
+    // Nail
+    cairo_save(cr);
+    cairo_translate(cr, X(43, 0), Y(43, 0));
+    cairo_rotate(cr, ang);
+    cairo_scale(cr, 4.0, 3.2);
+    cairo_arc(cr, 0, 0, 1, 0, 2 * M_PI);
+    cairo_restore(cr);
+    fillAndOutline(cr, 1.0, 0.92, 0.88, 1.0);
+}
+}  // namespace
+
+auto XournalppCursor::getHandWithPenCursor(bool leftHand) -> GdkCursor* {
+    auto irgb = control->getToolHandler()->getColor();
+    if (const auto& params = control->getSettings()->getRecolorParameters(); params.recolorizeMainView) {
+        irgb = params.recolor.convertColor(irgb);
+    }
+    const gulong flavour = (static_cast<gulong>(uint32_t(irgb)) & 0xffffffU) << 1U | (leftHand ? 1U : 0U);
+    if (CRSR_HAND_WITH_PEN == this->currentCursor && flavour == this->currentCursorFlavour) {
+        return nullptr;  // cursor already set
+    }
+    this->currentCursor = CRSR_HAND_WITH_PEN;
+    this->currentCursorFlavour = flavour;
+
+    constexpr int SIZE = 96;  // pixels
+    constexpr double SCALE = SIZE / HAND_BOX;
+    cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, SIZE, SIZE);
+    cairo_t* cr = cairo_create(surface);
+    if (leftHand) {
+        // Mirror image: the tip is at the bottom right
+        cairo_translate(cr, SIZE, 0);
+        cairo_scale(cr, -1, 1);
+    }
+    cairo_scale(cr, SCALE, SCALE);
+    const auto drgb = Util::rgb_to_GdkRGBA(irgb);
+    drawHandWithPen(cr, drgb.red, drgb.green, drgb.blue);
+    cairo_destroy(cr);
+
+    // The hotspot is the pen tip, so that the ink starts exactly under the tip
+    const double tipX = leftHand ? SIZE - HAND_TIP * SCALE : HAND_TIP * SCALE;
+    const double tipY = SIZE - HAND_TIP * SCALE;
+    GdkCursor* cursor = gdk_cursor_new_from_surface(gdk_display_get_default(), surface, tipX, tipY);
+    cairo_surface_destroy(surface);
+    return cursor;
 }
 
 auto XournalppCursor::createHighlighterOrPenCursor(double alpha) -> GdkCursor* {

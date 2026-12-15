@@ -3478,6 +3478,8 @@ This setting can make it easier to draw with touch.</property>
                                               <item id="dot" translatable="yes" context="stylus cursor uses a small dot">Small dot icon</item>
                                               <item id="big" translatable="yes" context="stylus cursor uses a big pen icon">Big pen icon</item>
                                               <item id="arrow" translatable="yes" context="stylus cursor uses system cursor">System cursor</item>
+                                              <item id="hand" translatable="yes" context="stylus cursor is a hand holding a pen">Hand with pen (right hand)</item>
+                                              <item id="handLeft" translatable="yes" context="stylus cursor is a hand holding a pen">Hand with pen (left hand)</item>
                                             </items>
                                           </object>
                                           <packing>

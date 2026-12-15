@@ -5080,3 +5080,13 @@ msgstr "Comando de reconocimiento no válido: "
 #: aula-ciencias (OCR Live)
 msgid "Unknown recognition engine: "
 msgstr "Motor de reconocimiento desconocido: "
+
+#: aula-ciencias (cursor)
+msgctxt "stylus cursor is a hand holding a pen"
+msgid "Hand with pen (right hand)"
+msgstr "Mano con lápiz (mano derecha)"
+
+#: aula-ciencias (cursor)
+msgctxt "stylus cursor is a hand holding a pen"
+msgid "Hand with pen (left hand)"
+msgstr "Mano con lápiz (mano izquierda)"

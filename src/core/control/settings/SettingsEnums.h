@@ -75,6 +75,8 @@ enum StylusCursorType {
     STYLUS_CURSOR_DOT = 1,
     STYLUS_CURSOR_BIG = 2,
     STYLUS_CURSOR_ARROW = 3,
+    STYLUS_CURSOR_HAND = 4,       ///< Hand holding a pen, pen tip on the cursor position (right hand)
+    STYLUS_CURSOR_HAND_LEFT = 5,  ///< Same, left hand
 };
 
 enum EraserVisibility {
@@ -147,6 +149,10 @@ constexpr auto stylusCursorTypeToString(StylusCursorType stylusCursorType) -> co
             return "big";
         case STYLUS_CURSOR_ARROW:
             return "arrow";
+        case STYLUS_CURSOR_HAND:
+            return "hand";
+        case STYLUS_CURSOR_HAND_LEFT:
+            return "handLeft";
         default:
             return "unknown";
     }

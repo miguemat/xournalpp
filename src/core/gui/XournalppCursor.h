@@ -48,6 +48,8 @@ private:
     GdkCursor* getResizeCursor(double deltaAngle);
 
     GdkCursor* createHighlighterOrPenCursor(double alpha);
+    /// Hand holding a pen, with the pen tip on the hotspot
+    GdkCursor* getHandWithPenCursor(bool leftHand);
     GdkCursor* createCustomDrawDirCursor(int size, bool shift, bool ctrl);
 
 private:
