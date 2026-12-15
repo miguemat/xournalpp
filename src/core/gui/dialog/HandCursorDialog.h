@@ -46,12 +46,14 @@ private:
     std::unique_ptr<HandImage> image;
 
     xoj::util::GtkWindowUPtr window;
-    GtkComboBoxText* cursorCombo;
     GtkFileChooser* fileChooser;
     GtkLabel* fileLabel;
     GtkWidget* preview;
     GtkWidget* declaredTipButton;
     GtkCheckButton* bodyCheck;
+    GtkCheckButton* writingCheck;
+    GtkCheckButton* highlighterCheck;
+    GtkCheckButton* eraserCheck;
     GtkSpinButton* sizeSpin;
     GtkColorChooser* testColor;
     GtkLabel* statusLabel;

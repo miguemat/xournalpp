@@ -144,7 +144,12 @@ void XournalppCursor::setMouseDown(bool mouseDown) {
     ToolType type = handler->getToolType();
 
     // Not always an update is needed
-    if (type == TOOL_HAND || type == TOOL_VERTICAL_SPACE || type == TOOL_ERASER) {
+    const auto stylusCursor = control->getSettings()->getStylusCursorType();
+    const bool handMode = (stylusCursor == STYLUS_CURSOR_HAND || stylusCursor == STYLUS_CURSOR_HAND_LEFT) &&
+                          handSettings.onlyWhileWriting;
+    if (type == TOOL_HAND || type == TOOL_VERTICAL_SPACE || type == TOOL_ERASER ||
+        (handMode && (type == TOOL_PEN || type == TOOL_HIGHLIGHTER || type == TOOL_LASER_POINTER_PEN ||
+                      type == TOOL_LASER_POINTER_HIGHLIGHTER))) {
         updateCursor();
     }
 }
@@ -291,12 +296,10 @@ void XournalppCursor::updateCursor() {
             setCursor(CRSR_DEFAULT);
         } else if (type == TOOL_PEN || type == TOOL_HIGHLIGHTER || type == TOOL_LASER_POINTER_PEN ||
                    type == TOOL_LASER_POINTER_HIGHLIGHTER) {
-            const auto stylusCursor = control->getSettings()->getStylusCursorType();
-            const bool handCursor = (stylusCursor == STYLUS_CURSOR_HAND || stylusCursor == STYLUS_CURSOR_HAND_LEFT) &&
-                                    (type == TOOL_PEN || type == TOOL_LASER_POINTER_PEN);
-            if (handCursor) {
-                // The hand follows the mouse too, so that it can be seen before writing (e.g. in a video lesson)
-                cursor = getHandWithPenCursor(stylusCursor == STYLUS_CURSOR_HAND_LEFT);
+            const bool isPen = type == TOOL_PEN || type == TOOL_LASER_POINTER_PEN;
+            const auto kind = isPen ? xoj::handcursor::HandKind::PEN : xoj::handcursor::HandKind::HIGHLIGHTER;
+            if (isHandShown(kind)) {
+                cursor = getHandCursor(kind);
             } else if (this->inputDevice == INPUT_DEVICE_MOUSE && !this->mouseDown) {
                 // mouse and not pressed
                 setCursor(CRSR_ARROW);
@@ -314,6 +317,8 @@ void XournalppCursor::updateCursor() {
                 (visibility == ERASER_VISIBILITY_NEVER || (visibility == ERASER_VISIBILITY_HOVER && this->mouseDown) ||
                  (visibility == ERASER_VISIBILITY_TOUCH && !this->mouseDown))) {
                 setCursor(CRSR_BLANK_CURSOR);
+            } else if (isHandShown(xoj::handcursor::HandKind::ERASER)) {
+                cursor = getHandCursor(xoj::handcursor::HandKind::ERASER);
             } else {
                 cursor = getEraserCursor();
             }
@@ -456,10 +461,6 @@ auto XournalppCursor::getPenCursor() -> GdkCursor* {
         setCursor(CRSR_ARROW);
         return nullptr;
     }
-    if (const auto type = control->getSettings()->getStylusCursorType();
-        type == STYLUS_CURSOR_HAND || type == STYLUS_CURSOR_HAND_LEFT) {
-        return getHandWithPenCursor(type == STYLUS_CURSOR_HAND_LEFT);
-    }
     if ((control->getSettings()->getStylusCursorType() != STYLUS_CURSOR_NONE) && this->drawDirActive) {
         return createCustomDrawDirCursor(48, this->drawDirShift, this->drawDirCtrl);
     }
@@ -568,9 +569,10 @@ void drawHandWithPen(cairo_t* cr, double tipR, double tipG, double tipB) {
 }
 }  // namespace
 
-auto XournalppCursor::getDefaultHandFile() const -> fs::path {
+auto XournalppCursor::getDefaultHandFile(xoj::handcursor::HandKind kind) const -> fs::path {
     if (auto* glade = control->getGladeSearchPath()) {
-        return glade->getFirstSearchPath() / ".." / "resources" / "cursors" / "mano-rotulador.svg";
+        return glade->getFirstSearchPath() / ".." / "resources" / "cursors" /
+               xoj::handcursor::defaultHandFileName(kind);
     }
     return {};
 }
@@ -578,53 +580,137 @@ auto XournalppCursor::getDefaultHandFile() const -> fs::path {
 void XournalppCursor::setHandCursorSettings(xoj::handcursor::HandCursorSettings settings) {
     handSettings = std::move(settings);
     handSettings.save(xoj::handcursor::HandCursorSettings::defaultFile());
-    handImage.reset();
-    handImageFailed = false;
+    for (auto& img: handImages) {
+        img.reset();
+    }
+    handImageFailed.fill(false);
     handVersion++;
     updateCursor();
 }
 
-auto XournalppCursor::ensureHandImage() -> const xoj::handcursor::HandImage* {
-    if (handImage || handImageFailed) {
-        return handImage.get();
+auto XournalppCursor::isHandShown(xoj::handcursor::HandKind kind) const -> bool {
+    using xoj::handcursor::HandKind;
+    const auto type = control->getSettings()->getStylusCursorType();
+    if (type != STYLUS_CURSOR_HAND && type != STYLUS_CURSOR_HAND_LEFT) {
+        return false;
     }
-    std::string error;
-    const fs::path file = handSettings.file.empty() ? getDefaultHandFile() : handSettings.file;
-    handImage = xoj::handcursor::HandImage::load(file, error);
-    if (!handImage && !handSettings.file.empty()) {
-        g_warning("Hand cursor: could not load %s (%s), using the default hand", char_cast(file.u8string().c_str()),
-                  error.c_str());
-        handImage = xoj::handcursor::HandImage::load(getDefaultHandFile(), error);
+    if ((kind == HandKind::HIGHLIGHTER && !handSettings.handForHighlighter) ||
+        (kind == HandKind::ERASER && !handSettings.handForEraser)) {
+        return false;
     }
-    if (!handImage) {
-        g_warning("Hand cursor: could not load the hand image (%s), using the built-in drawing", error.c_str());
-        handImageFailed = true;
-    }
-    return handImage.get();
+    // By default, the hand appears while writing only; otherwise the usual cursor of Xournal++ is kept
+    return !handSettings.onlyWhileWriting || this->mouseDown;
 }
 
-auto XournalppCursor::getHandWithPenCursor(bool leftHand) -> GdkCursor* {
+auto XournalppCursor::ensureHandImage(xoj::handcursor::HandKind kind) -> const xoj::handcursor::HandImage* {
+    const auto idx = static_cast<size_t>(kind);
+    if (handImages[idx] || handImageFailed[idx]) {
+        return handImages[idx].get();
+    }
+    std::string error;
+    // The user's own hand replaces the hand holding a pen
+    const bool custom = kind == xoj::handcursor::HandKind::PEN && !handSettings.file.empty();
+    const fs::path file = custom ? handSettings.file : getDefaultHandFile(kind);
+    handImages[idx] = xoj::handcursor::HandImage::load(file, error);
+    if (!handImages[idx] && custom) {
+        g_warning("Hand cursor: could not load %s (%s), using the default hand", char_cast(file.u8string().c_str()),
+                  error.c_str());
+        handImages[idx] = xoj::handcursor::HandImage::load(getDefaultHandFile(kind), error);
+    }
+    if (!handImages[idx]) {
+        g_warning("Hand cursor: could not load the hand image (%s), using the built-in drawing", error.c_str());
+        handImageFailed[idx] = true;
+    }
+    return handImages[idx].get();
+}
+
+auto XournalppCursor::getHandCursor(xoj::handcursor::HandKind kind) -> GdkCursor* {
+    using xoj::handcursor::HandKind;
+    Settings* settings = control->getSettings();
+    const bool leftHand = settings->getStylusCursorType() == STYLUS_CURSOR_HAND_LEFT;
+
     auto irgb = control->getToolHandler()->getColor();
-    if (const auto& params = control->getSettings()->getRecolorParameters(); params.recolorizeMainView) {
+    if (const auto& params = settings->getRecolorParameters(); params.recolorizeMainView) {
         irgb = params.recolor.convertColor(irgb);
     }
-    // gulong may be 32 bits wide (Windows): 24 bits of color, 1 for the hand, 7 for the settings version
-    const gulong flavour = (static_cast<gulong>(uint32_t(irgb)) & 0xffffffU) | (leftHand ? 1UL << 24U : 0UL) |
-                           (static_cast<gulong>(handVersion & 0x7fU) << 25U);
+    const bool highlight = settings->isHighlightPosition();
+    // Size of the area erased, as shown by the usual eraser cursor
+    const double eraserSize = kind == HandKind::ERASER ?
+                                      control->getToolHandler()->getThickness() * 2.0 *
+                                              control->getZoomControl()->getZoom() :
+                                      0.0;
+
+    // Everything that changes the picture goes into the flavour (gulong may be 32 bits wide: use a hash)
+    uint64_t h = 1469598103934665603ULL;
+    auto mix = [&h](uint64_t v) { h = (h ^ v) * 1099511628211ULL; };
+    mix(static_cast<uint32_t>(irgb));
+    mix(static_cast<uint64_t>(kind));
+    mix(leftHand);
+    mix(handVersion);
+    mix(highlight);
+    mix(static_cast<uint64_t>(eraserSize * 16));
+    if (highlight) {
+        mix(static_cast<uint32_t>(settings->getCursorHighlightColor()));
+        mix(static_cast<uint32_t>(settings->getCursorHighlightBorderColor()));
+        mix(static_cast<uint64_t>(settings->getCursorHighlightRadius() * 16));
+        mix(static_cast<uint64_t>(settings->getCursorHighlightBorderWidth() * 16));
+    }
+    const gulong flavour = static_cast<gulong>(h ^ (h >> 32U));
     if (CRSR_HAND_WITH_PEN == this->currentCursor && flavour == this->currentCursorFlavour) {
         return nullptr;  // cursor already set
     }
     this->currentCursor = CRSR_HAND_WITH_PEN;
     this->currentCursorFlavour = flavour;
 
-    const auto* image = ensureHandImage();
+    const auto* image = ensureHandImage(kind);
     if (!image) {
         return createBuiltinHandCursor(leftHand, irgb);
     }
-    auto rendered = image->render(handSettings.size, irgb, handSettings.colorBody, handSettings.tip, leftHand);
-    // The hotspot is the pen tip, so that the ink starts exactly under the tip
-    return gdk_cursor_new_from_surface(gdk_display_get_default(), rendered.surface.get(), rendered.tipX,
-                                       rendered.tipY);
+    // The eraser has no color: its hand keeps the colors of the drawing
+    const bool colorBody = kind != HandKind::ERASER && handSettings.colorBody;
+    auto hand = image->render(handSettings.size, irgb, colorBody,
+                              kind == HandKind::PEN ? handSettings.tip : std::nullopt, leftHand);
+
+    // Extras around the tip: circle of "highlight cursor position" (behind the hand), area of the eraser (above)
+    const double radius = highlight ? settings->getCursorHighlightRadius() : 0.0;
+    const double extent = std::max(radius + settings->getCursorHighlightBorderWidth(), eraserSize / 2) + 1;
+    const double left = std::min(0.0, hand.tipX - extent);
+    const double top = std::min(0.0, hand.tipY - extent);
+    const double right = std::max(static_cast<double>(hand.width), hand.tipX + extent);
+    const double bottom = std::max(static_cast<double>(hand.height), hand.tipY + extent);
+    const int width = static_cast<int>(std::ceil(right - left));
+    const int height = static_cast<int>(std::ceil(bottom - top));
+    const double tipX = hand.tipX - left;
+    const double tipY = hand.tipY - top;
+
+    cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+    cairo_t* cr = cairo_create(surface);
+    if (highlight && radius > 0) {
+        const auto fill = Util::argb_to_GdkRGBA(settings->getCursorHighlightColor());
+        const auto border = Util::argb_to_GdkRGBA(settings->getCursorHighlightBorderColor());
+        cairo_arc(cr, tipX, tipY, radius, 0, 2 * M_PI);
+        gdk_cairo_set_source_rgba(cr, &fill);
+        cairo_fill_preserve(cr);
+        cairo_set_line_width(cr, settings->getCursorHighlightBorderWidth());
+        gdk_cairo_set_source_rgba(cr, &border);
+        cairo_stroke(cr);
+    }
+    cairo_set_source_surface(cr, hand.surface.get(), -left, -top);
+    cairo_paint(cr);
+    if (eraserSize > 0) {
+        cairo_rectangle(cr, tipX - eraserSize / 2, tipY - eraserSize / 2, eraserSize, eraserSize);
+        cairo_set_source_rgba(cr, 1, 1, 1, 0.5);
+        cairo_fill_preserve(cr);
+        cairo_set_source_rgb(cr, 0, 0, 0);
+        cairo_set_line_width(cr, 1);
+        cairo_stroke(cr);
+    }
+    cairo_destroy(cr);
+
+    // The hotspot is the tip, so that the ink starts (or the eraser works) exactly under it
+    GdkCursor* cursor = gdk_cursor_new_from_surface(gdk_display_get_default(), surface, tipX, tipY);
+    cairo_surface_destroy(surface);
+    return cursor;
 }
 
 GdkCursor* XournalppCursor::createBuiltinHandCursor(bool leftHand, Color irgb) {

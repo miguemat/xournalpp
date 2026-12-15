@@ -136,6 +136,9 @@ TEST(HandCursor, settingsRoundTrip) {
     s.size = 180;
     s.colorBody = false;
     s.tip = xoj::util::Point<double>(0.25, 0.75);
+    s.onlyWhileWriting = false;
+    s.handForHighlighter = false;
+    s.handForEraser = false;
     s.save(ini);
 
     HandCursorSettings loaded;
@@ -146,13 +149,43 @@ TEST(HandCursor, settingsRoundTrip) {
     ASSERT_TRUE(loaded.tip);
     EXPECT_DOUBLE_EQ(loaded.tip->x, 0.25);
     EXPECT_DOUBLE_EQ(loaded.tip->y, 0.75);
+    EXPECT_FALSE(loaded.onlyWhileWriting);
+    EXPECT_FALSE(loaded.handForHighlighter);
+    EXPECT_FALSE(loaded.handForEraser);
 
     HandCursorSettings defaults;
     defaults.load(fs::path(dir) / "missing.ini");
     EXPECT_TRUE(defaults.file.empty());
     EXPECT_TRUE(defaults.colorBody);
     EXPECT_FALSE(defaults.tip);
+    EXPECT_TRUE(defaults.onlyWhileWriting);  // by default, the hand appears while writing only
+    EXPECT_TRUE(defaults.handForHighlighter);
+    EXPECT_TRUE(defaults.handForEraser);
 
     fs::remove_all(dir);
     g_free(dir);
+}
+
+TEST(HandCursor, highlighterAndEraserHands) {
+    const fs::path dir = fs::path(std::u8string(PROJECT_SOURCE_DIR) + u8"/resources/cursors");
+    for (auto kind: {HandKind::PEN, HandKind::HIGHLIGHTER, HandKind::ERASER}) {
+        std::string error;
+        auto img = HandImage::load(dir / defaultHandFileName(kind), error);
+        ASSERT_TRUE(img) << defaultHandFileName(kind) << ": " << error;
+        ASSERT_TRUE(img->getDeclaredTip()) << defaultHandFileName(kind);
+        // All the tips are at the left end of the drawing, at mid height of the pen
+        EXPECT_LT(img->getDeclaredTip()->x, 0.02);
+        EXPECT_NEAR(img->getDeclaredTip()->y, 361.0 / 956, 0.01);
+    }
+
+    // The chisel tip and the body of the highlighter take the tool color
+    std::string error;
+    auto marker = HandImage::load(dir / defaultHandFileName(HandKind::HIGHLIGHTER), error);
+    ASSERT_TRUE(marker);
+    auto r = marker->render(300, Color(230, 20, 20), true, std::nullopt, false);
+    int alpha = 0;
+    const int bx = static_cast<int>((900 - 80) * 300 / 1422.0), by = static_cast<int>((290 - 52) * 300 / 1422.0);
+    EXPECT_TRUE(isReddish(pixel(r.surface.get(), bx, by, alpha)));
+    const int tx = static_cast<int>((140 - 80) * 300 / 1422.0), ty = static_cast<int>((405 - 52) * 300 / 1422.0);
+    EXPECT_TRUE(isReddish(pixel(r.surface.get(), tx, ty, alpha))) << std::hex << pixel(r.surface.get(), tx, ty, alpha);
 }

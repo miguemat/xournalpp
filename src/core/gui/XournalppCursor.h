@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <array>   // for array
 #include <memory>  // for unique_ptr
 #include <string>  // for string
 
@@ -48,8 +49,8 @@ public:
     auto getHandCursorSettings() const -> const xoj::handcursor::HandCursorSettings& { return handSettings; }
     /// Apply (and save) new settings of the hand cursor
     void setHandCursorSettings(xoj::handcursor::HandCursorSettings settings);
-    /// The default hand image shipped with Xournal++
-    auto getDefaultHandFile() const -> fs::path;
+    /// The default hand image of a tool, shipped with Xournal++
+    auto getDefaultHandFile(xoj::handcursor::HandKind kind = xoj::handcursor::HandKind::PEN) const -> fs::path;
 
 private:
     void setCursor(guint id);
@@ -61,12 +62,14 @@ private:
     GdkCursor* getResizeCursor(double deltaAngle);
 
     GdkCursor* createHighlighterOrPenCursor(double alpha);
-    /// Hand holding a pen, with the pen tip on the hotspot
-    GdkCursor* getHandWithPenCursor(bool leftHand);
+    /// Whether the hand is shown for this tool now (settings, and pen down if "only while writing")
+    auto isHandShown(xoj::handcursor::HandKind kind) const -> bool;
+    /// Hand holding the tool, with its tip on the hotspot
+    GdkCursor* getHandCursor(xoj::handcursor::HandKind kind);
     /// Fallback drawing if the hand image cannot be loaded
     GdkCursor* createBuiltinHandCursor(bool leftHand, Color color);
-    /// Load the hand image of the settings (or the default one), if not done yet
-    auto ensureHandImage() -> const xoj::handcursor::HandImage*;
+    /// Load the hand image of a tool (the user's own one for the pen, if set), if not done yet
+    auto ensureHandImage(xoj::handcursor::HandKind kind) -> const xoj::handcursor::HandImage*;
     GdkCursor* createCustomDrawDirCursor(int size, bool shift, bool ctrl);
 
 private:
@@ -96,7 +99,7 @@ private:
     bool mirror = false;
 
     xoj::handcursor::HandCursorSettings handSettings;
-    std::unique_ptr<xoj::handcursor::HandImage> handImage;
-    bool handImageFailed = false;
+    std::array<std::unique_ptr<xoj::handcursor::HandImage>, 3> handImages;
+    std::array<bool, 3> handImageFailed{};
     unsigned handVersion = 0;  ///< Incremented when the settings change, to rebuild the cursor
 };

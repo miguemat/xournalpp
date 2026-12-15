@@ -48,17 +48,14 @@ HandCursorDialog::HandCursorDialog(GladeSearchpath*, Control* control):
     gtk_box_append(GTK_BOX(box), grid);
     int row = 0;
 
-    // Cursor type
-    cursorCombo = GTK_COMBO_BOX_TEXT(gtk_combo_box_text_new());
-    gtk_combo_box_text_append(cursorCombo, "normal", _("Normal cursor (no hand)"));
-    gtk_combo_box_text_append(cursorCombo, "right", _("Hand with pen (right hand)"));
-    gtk_combo_box_text_append(cursorCombo, "left", _("Hand with pen (left hand)"));
-    const auto type = control->getSettings()->getStylusCursorType();
-    gtk_combo_box_set_active_id(GTK_COMBO_BOX(cursorCombo), type == STYLUS_CURSOR_HAND        ? "right" :
-                                                            type == STYLUS_CURSOR_HAND_LEFT ? "left" :
-                                                                                              "normal");
-    gtk_grid_attach(GTK_GRID(grid), makeLabel(_("Pen cursor")), 0, row, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid), GTK_WIDGET(cursorCombo), 1, row++, 2, 1);
+    // The choice of the cursor (right hand, left hand, ...) stays in Preferences > View > Cursor
+    GtkWidget* where = gtk_label_new(_("The hand is chosen in Preferences > View > Cursor (right or left hand). "
+                                       "Here you choose its image, its tip and when it is shown."));
+    gtk_label_set_wrap(GTK_LABEL(where), true);
+    gtk_label_set_max_width_chars(GTK_LABEL(where), 70);
+    gtk_label_set_xalign(GTK_LABEL(where), 0);
+    gtk_widget_add_css_class(where, "dim-label");
+    gtk_grid_attach(GTK_GRID(grid), where, 0, row++, 3, 1);
 
     // Image
     fileLabel = GTK_LABEL(gtk_label_new(""));
@@ -111,6 +108,19 @@ HandCursorDialog::HandCursorDialog(GladeSearchpath*, Control* control):
 
     declaredTipButton = gtk_button_new_with_label(_("Use the tip marked in the SVG"));
     gtk_grid_attach(GTK_GRID(grid2), declaredTipButton, 0, row++, 2, 1);
+
+    writingCheck = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(
+            _("Show the hand only while writing (pen touching the screen or mouse button pressed)")));
+    gtk_check_button_set_active(writingCheck, settings.onlyWhileWriting);
+    gtk_grid_attach(GTK_GRID(grid2), GTK_WIDGET(writingCheck), 0, row++, 2, 1);
+
+    highlighterCheck = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(_("Hand with a highlighter for the highlighter")));
+    gtk_check_button_set_active(highlighterCheck, settings.handForHighlighter);
+    gtk_grid_attach(GTK_GRID(grid2), GTK_WIDGET(highlighterCheck), 0, row++, 2, 1);
+
+    eraserCheck = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(_("Hand with an eraser for the eraser")));
+    gtk_check_button_set_active(eraserCheck, settings.handForEraser);
+    gtk_grid_attach(GTK_GRID(grid2), GTK_WIDGET(eraserCheck), 0, row++, 2, 1);
 
     bodyCheck = GTK_CHECK_BUTTON(
             gtk_check_button_new_with_label(_("Paint the body of the pen with the color of the tool")));
@@ -178,7 +188,6 @@ HandCursorDialog::HandCursorDialog(GladeSearchpath*, Control* control):
                      this);
     auto redraw = +[](GtkWidget*, HandCursorDialog* self) { self->updateWidgets(); };
     g_signal_connect(bodyCheck, "toggled", G_CALLBACK(redraw), this);
-    g_signal_connect(cursorCombo, "changed", G_CALLBACK(redraw), this);
     g_signal_connect(testColor, "color-set", G_CALLBACK(redraw), this);
 
     loadImage();
@@ -186,8 +195,7 @@ HandCursorDialog::HandCursorDialog(GladeSearchpath*, Control* control):
 }
 
 auto HandCursorDialog::isLeftHand() const -> bool {
-    const gchar* id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(cursorCombo));
-    return id && std::string(id) == "left";
+    return control->getSettings()->getStylusCursorType() == STYLUS_CURSOR_HAND_LEFT;
 }
 
 void HandCursorDialog::loadImage() {
@@ -307,19 +315,10 @@ void HandCursorDialog::onPreviewClicked(double x, double y) {
 void HandCursorDialog::apply() {
     settings.colorBody = gtk_check_button_get_active(bodyCheck);
     settings.size = gtk_spin_button_get_value_as_int(sizeSpin);
+    settings.onlyWhileWriting = gtk_check_button_get_active(writingCheck);
+    settings.handForHighlighter = gtk_check_button_get_active(highlighterCheck);
+    settings.handForEraser = gtk_check_button_get_active(eraserCheck);
     control->getCursor()->setHandCursorSettings(settings);
-
-    const gchar* id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(cursorCombo));
-    const std::string choice = id ? id : "normal";
-    Settings* s = control->getSettings();
-    if (choice == "right") {
-        s->setStylusCursorType(STYLUS_CURSOR_HAND);
-    } else if (choice == "left") {
-        s->setStylusCursorType(STYLUS_CURSOR_HAND_LEFT);
-    } else if (s->getStylusCursorType() == STYLUS_CURSOR_HAND || s->getStylusCursorType() == STYLUS_CURSOR_HAND_LEFT) {
-        s->setStylusCursorType(STYLUS_CURSOR_DOT);
-    }
-    control->getCursor()->updateCursor();
 }
 
 }  // namespace xoj::handcursor

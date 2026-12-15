@@ -5182,3 +5182,27 @@ msgstr "El archivo SVG no tiene tamaño (añade width y height, o un viewBox)"
 #: aula-ciencias (cursor de mano)
 msgid "Could not read the image"
 msgstr "No se pudo leer la imagen"
+
+#: aula-ciencias (cursor de mano)
+msgid "Customize hand…"
+msgstr "Personalizar mano…"
+
+#: aula-ciencias (cursor de mano)
+msgid "Image of the hand, pen tip, size, colors and when the hand is shown"
+msgstr "Imagen de la mano, punta, tamaño, colores y cuándo se muestra la mano"
+
+#: aula-ciencias (cursor de mano)
+msgid "The hand is chosen in Preferences > View > Cursor (right or left hand). Here you choose its image, its tip and when it is shown."
+msgstr "La mano se elige en Preferencias > Ver > Cursor (mano derecha o izquierda). Aquí eliges su imagen, su punta y cuándo se muestra."
+
+#: aula-ciencias (cursor de mano)
+msgid "Show the hand only while writing (pen touching the screen or mouse button pressed)"
+msgstr "Mostrar la mano solo al escribir (lápiz apoyado o botón del ratón presionado)"
+
+#: aula-ciencias (cursor de mano)
+msgid "Hand with a highlighter for the highlighter"
+msgstr "Mano con resaltador para el resaltador"
+
+#: aula-ciencias (cursor de mano)
+msgid "Hand with an eraser for the eraser"
+msgstr "Mano con borrador para el borrador"

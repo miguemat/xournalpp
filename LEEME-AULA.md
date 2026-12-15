@@ -66,21 +66,34 @@ La configuración se guarda aparte, en `ocrlive.ini` dentro de la carpeta de con
 
 ### 3. Cursor "mano con lápiz"
 
-El cursor por defecto es una mano derecha escribiendo con rotulador, dibujada por el autor de esta versión y
-vectorizada en `resources/cursors/mano-rotulador.svg`.
+Hay tres manos, todas basadas en el dibujo del autor de esta versión (`resources/cursors/`):
 
-- La **punta del rotulador** es el punto exacto donde sale la tinta.
-- La punta toma el **color de la herramienta** y, si se activa la opción, **todo el cuerpo del rotulador** también.
-- Hay versión para mano derecha y para mano izquierda; la izquierda se genera como espejo automático.
-- Se ve también al mover el ratón sin escribir, lo que sirve para clases grabadas.
+| Herramienta | Mano | Color |
+|---|---|---|
+| Lápiz y puntero láser | Mano con rotulador (`mano-rotulador.svg`) | Punta y, si se activa, cuerpo del color de la herramienta |
+| Resaltador | Mano con resaltador de punta biselada (`mano-resaltador.svg`) | Punta y cuerpo del color del resaltador |
+| Borrador | Mano borrando con la goma del lápiz (`mano-borrador.svg`) | Colores fijos. Se dibuja encima el cuadrado del área que se borra, como en el cursor clásico |
 
-Todo se configura en *Herramientas → Cursor de mano…*:
+**Dónde se elige.** En el mismo lugar que el resto de cursores de Xournal++:
+*Editar → Preferencias → Ver → Cursor → Icono del cursor para el lápiz → Mano con lápiz (mano derecha / mano izquierda)*.
+Junto a esa lista, el botón **Personalizar mano…** abre la configuración de la mano. La misma ventana también está en
+*Herramientas → Cursor de mano…*.
 
-- **Cursor del lápiz**: normal, mano derecha o mano izquierda.
-- **Imagen de la mano**: la mano por defecto o una propia en **SVG, PNG o JPG**.
-- **Vista previa**: muestra la mano con una línea de tinta. **Haz clic sobre la punta** para marcar dónde sale la tinta.
-- **Pintar el cuerpo del lápiz con el color de la herramienta**.
+**Cuándo se ve.** Por defecto, la mano aparece **solo al escribir**, es decir, con el lápiz apoyado o el botón del
+ratón presionado. El resto del tiempo se ve el cursor normal de Xournal++, igual que con "Punto pequeño". Si se
+desmarca la casilla, la mano también se ve al mover el lápiz o el ratón sin escribir.
+
+**Resaltar posición del cursor.** Si esta opción de Preferencias está activada, el círculo se dibuja alrededor de la
+punta, con el radio y los colores elegidos.
+
+**Otras opciones de *Personalizar mano…*:**
+- **Imagen de la mano con lápiz**: la de por defecto o una propia en **SVG, PNG o JPG**.
+- **Vista previa**: muestra la mano con una línea de tinta; **haz clic sobre la punta** para marcar dónde sale la tinta.
+- **Casillas**: mostrar la mano solo al escribir, usar mano también para el resaltador y para el borrador, y pintar
+  el cuerpo del lápiz con el color de la herramienta.
 - **Ancho del cursor** (48–256 píxeles) y un color para probar la vista previa.
+
+La mano izquierda se genera como espejo automático de la derecha.
 
 #### Cómo preparar tu propia mano en SVG
 
@@ -129,4 +142,4 @@ La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de config
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
 - Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en
-  `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`. En Linux pasan 150 de 150 con AddressSanitizer y UBSan.
+  `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`. En Linux pasan 151 de 151 con AddressSanitizer y UBSan.

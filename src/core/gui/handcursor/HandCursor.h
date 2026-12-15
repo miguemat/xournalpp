@@ -24,6 +24,12 @@
 
 namespace xoj::handcursor {
 
+/// The tool held by the hand
+enum class HandKind { PEN = 0, HIGHLIGHTER = 1, ERASER = 2 };
+
+/// File name of the default hand of each tool, in resources/cursors
+auto defaultHandFileName(HandKind kind) -> const char*;
+
 /**
  * Settings of the hand cursor, kept in their own file (cursor-mano.ini in the configuration folder).
  */
@@ -37,6 +43,13 @@ struct HandCursorSettings {
     /// Position of the pen tip, as a fraction of the image width and height. When not set, the element with
     /// id="hotspot" of the SVG is used (and the center of the image for pictures without it).
     std::optional<xoj::util::Point<double>> tip;
+    /// Show the hand only while writing (pen touching, or mouse button pressed). Otherwise, the usual cursor of
+    /// Xournal++ is shown.
+    bool onlyWhileWriting = true;
+    /// Show a hand holding a highlighter with the highlighter tool
+    bool handForHighlighter = true;
+    /// Show a hand erasing with the eraser tool
+    bool handForEraser = true;
 
     static constexpr int MIN_SIZE = 48;
     static constexpr int MAX_SIZE = 256;

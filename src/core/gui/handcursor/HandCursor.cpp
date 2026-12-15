@@ -23,6 +23,18 @@ namespace {
 constexpr auto GROUP = "CursorMano";
 }
 
+auto defaultHandFileName(HandKind kind) -> const char* {
+    switch (kind) {
+        case HandKind::HIGHLIGHTER:
+            return "mano-resaltador.svg";
+        case HandKind::ERASER:
+            return "mano-borrador.svg";
+        case HandKind::PEN:
+        default:
+            return "mano-rotulador.svg";
+    }
+}
+
 auto HandCursorSettings::defaultFile() -> fs::path { return Util::getConfigFile("cursor-mano.ini"); }
 
 void HandCursorSettings::load(const fs::path& iniFile) {
@@ -42,12 +54,18 @@ void HandCursorSettings::load(const fs::path& iniFile) {
     } else {
         g_clear_error(&err);
     }
-    gboolean body = g_key_file_get_boolean(kf, GROUP, "colorBody", &err);
-    if (!err) {
-        colorBody = body;
-    } else {
-        g_clear_error(&err);
-    }
+    auto readBool = [&](const char* key, bool& target) {
+        gboolean value = g_key_file_get_boolean(kf, GROUP, key, &err);
+        if (!err) {
+            target = value;
+        } else {
+            g_clear_error(&err);
+        }
+    };
+    readBool("colorBody", colorBody);
+    readBool("onlyWhileWriting", onlyWhileWriting);
+    readBool("handForHighlighter", handForHighlighter);
+    readBool("handForEraser", handForEraser);
     double tx = g_key_file_get_double(kf, GROUP, "tipX", &err);
     if (!err) {
         double ty = g_key_file_get_double(kf, GROUP, "tipY", &err);
@@ -64,6 +82,9 @@ void HandCursorSettings::save(const fs::path& iniFile) const {
     g_key_file_set_string(kf, GROUP, "file", char_cast(file.u8string().c_str()));
     g_key_file_set_integer(kf, GROUP, "size", size);
     g_key_file_set_boolean(kf, GROUP, "colorBody", colorBody);
+    g_key_file_set_boolean(kf, GROUP, "onlyWhileWriting", onlyWhileWriting);
+    g_key_file_set_boolean(kf, GROUP, "handForHighlighter", handForHighlighter);
+    g_key_file_set_boolean(kf, GROUP, "handForEraser", handForEraser);
     if (tip) {
         g_key_file_set_double(kf, GROUP, "tipX", tip->x);
         g_key_file_set_double(kf, GROUP, "tipY", tip->y);

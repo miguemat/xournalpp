@@ -27,12 +27,14 @@
 #include "util/gtk4_helper.h"                       //
 #include "util/i18n.h"                              // for _
 #include "util/raii/CStringWrapper.h"               // for OwnedCString
+#include "util/PopupWindowWrapper.h"                 // for PopupWindowWrapper
 #include "util/raii/CairoWrappers.h"                // for CairoSurfaceSPtr
 #include "util/safe_casts.h"                        // for round_cast
 #include "util/utf8_view.h"                         // for utf8
 
 #include "ButtonConfigGui.h"       // for ButtonConfigGui
 #include "DeviceTestingArea.h"     // for DeviceTestingArea
+#include "HandCursorDialog.h"      // for HandCursorDialog
 #include "LanguageConfigGui.h"     // for LanguageConfigGui
 #include "LatexSettingsPanel.h"    // for LatexSettingsPanel
 #include "XojOpenDlg.h"            // for showSelectFolderDialog
@@ -165,6 +167,12 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
                              }),
                              this);
 
+    g_signal_connect_swapped(builder.get("btHandCursor"), "clicked", G_CALLBACK(+[](SettingsDialog* self) {
+                                 xoj::popup::PopupWindowWrapper<xoj::handcursor::HandCursorDialog> popup(
+                                         self->control->getGladeSearchPath(), self->control);
+                                 popup.show(self->window.get());
+                             }),
+                             this);
     g_signal_connect_swapped(builder.get("cbStylusCursorType"), "changed",
                              G_CALLBACK(+[](SettingsDialog* self) { self->customStylusIconTypeChanged(); }), this);
 
@@ -307,9 +315,10 @@ void SettingsDialog::customStylusIconTypeChanged() {
     GtkWidget* cbStylusCursorType = builder.get("cbStylusCursorType");
     int stylusCursorType = gtk_combo_box_get_active(GTK_COMBO_BOX(cbStylusCursorType));
     bool showCursorHighlightOptions =
-            (stylusCursorType != STYLUS_CURSOR_NONE && stylusCursorType != STYLUS_CURSOR_ARROW &&
-             stylusCursorType != STYLUS_CURSOR_HAND && stylusCursorType != STYLUS_CURSOR_HAND_LEFT);
+            (stylusCursorType != STYLUS_CURSOR_NONE && stylusCursorType != STYLUS_CURSOR_ARROW);
     gtk_widget_set_sensitive(builder.get("highlightCursorGrid"), showCursorHighlightOptions);
+    gtk_widget_set_sensitive(builder.get("btHandCursor"),
+                             stylusCursorType == STYLUS_CURSOR_HAND || stylusCursorType == STYLUS_CURSOR_HAND_LEFT);
 }
 
 void SettingsDialog::showStabilizerAvMethodOptions(StrokeStabilizer::AveragingMethod method) {
