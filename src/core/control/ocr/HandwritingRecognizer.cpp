@@ -10,6 +10,32 @@
 
 namespace xoj::ocr {
 
+auto splitWindowsCommandLine(const std::string& command) -> std::vector<std::string> {
+    std::vector<std::string> args;
+    std::string current;
+    bool inQuotes = false;
+    bool hasArg = false;
+    for (char c: command) {
+        if (c == '"') {
+            inQuotes = !inQuotes;
+            hasArg = true;
+        } else if ((c == ' ' || c == '\t') && !inQuotes) {
+            if (hasArg) {
+                args.push_back(std::move(current));
+                current.clear();
+                hasArg = false;
+            }
+        } else {
+            current += c;
+            hasArg = true;
+        }
+    }
+    if (hasArg) {
+        args.push_back(std::move(current));
+    }
+    return args;
+}
+
 auto createRecognizer(const OcrLiveSettings& settings, const fs::path& resourceDir, std::string& error)
         -> std::unique_ptr<HandwritingRecognizer> {
     if (settings.engine == "windows") {
@@ -40,6 +66,13 @@ auto createRecognizer(const OcrLiveSettings& settings, const fs::path& resourceD
             error = _("No recognition program is configured (OCR Live settings).");
             return nullptr;
         }
+#ifdef _WIN32
+        std::vector<std::string> argv = splitWindowsCommandLine(settings.command);
+        if (argv.empty()) {
+            error = _("No recognition program is configured (OCR Live settings).");
+            return nullptr;
+        }
+#else
         gint argc = 0;
         gchar** argvRaw = nullptr;
         GError* err = nullptr;
@@ -52,6 +85,7 @@ auto createRecognizer(const OcrLiveSettings& settings, const fs::path& resourceD
         }
         std::vector<std::string> argv(argvRaw, argvRaw + argc);
         g_strfreev(argvRaw);
+#endif
         return std::make_unique<ExternalCommandRecognizer>(std::move(argv), settings.commandPersistent,
                                                            _("External program"));
     }

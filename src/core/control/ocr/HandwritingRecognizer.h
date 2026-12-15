@@ -57,4 +57,11 @@ public:
 auto createRecognizer(const OcrLiveSettings& settings, const fs::path& resourceDir, std::string& error)
         -> std::unique_ptr<HandwritingRecognizer>;
 
+/**
+ * Split a command line the way Windows users write it: arguments are separated by spaces, double quotes group an
+ * argument containing spaces, and backslashes are kept as they are (they are path separators, not escapes).
+ * Example: "C:\Program Files\Python\python.exe" C:\ocr\reco.py --lang es
+ */
+auto splitWindowsCommandLine(const std::string& command) -> std::vector<std::string>;
+
 }  // namespace xoj::ocr

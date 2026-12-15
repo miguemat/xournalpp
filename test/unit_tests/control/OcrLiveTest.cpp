@@ -51,6 +51,17 @@ TEST(OcrLive, parseAnswer) {
     EXPECT_EQ(err.error, "no recognizer installed");
 }
 
+TEST(OcrLive, splitWindowsCommandLine) {
+    auto args = splitWindowsCommandLine(R"("C:\Program Files\Python\python.exe"  C:\ocr\reco.py --lang es)");
+    ASSERT_EQ(args.size(), 4U);
+    EXPECT_EQ(args[0], R"(C:\Program Files\Python\python.exe)");
+    EXPECT_EQ(args[1], R"(C:\ocr\reco.py)");
+    EXPECT_EQ(args[2], "--lang");
+    EXPECT_EQ(args[3], "es");
+    EXPECT_TRUE(splitWindowsCommandLine("   ").empty());
+    EXPECT_EQ(splitWindowsCommandLine(R"(a "" b)").size(), 3U);  // empty quoted argument is kept
+}
+
 TEST(OcrLive, continuesLine) {
     const Rect line(100, 100, 200, 30);
     // Next word on the same line
