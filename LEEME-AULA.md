@@ -72,7 +72,7 @@ Hay tres manos, todas basadas en el dibujo del autor de esta versión (`resource
 |---|---|---|
 | Lápiz y puntero láser | Mano con rotulador (`mano-rotulador.svg`) | Punta y, si se activa, cuerpo del color de la herramienta |
 | Resaltador | Mano con resaltador de punta biselada (`mano-resaltador.svg`) | Punta y cuerpo del color del resaltador |
-| Borrador | Mano sujetando una goma de dos colores (`mano-borrador.svg`) | Colores fijos. Se dibuja encima el cuadrado del área que se borra, como en el cursor clásico |
+| Borrador | Mano sujetando una goma blanca (`mano-borrador.svg`), dibujo del autor con el mismo encuadre que la del rotulador | Colores fijos. El punto de borrado es el borde exterior de la goma; encima se dibuja el cuadrado del área que se borra, como en el cursor clásico |
 
 **Dónde se elige.** En el mismo lugar que el resto de cursores de Xournal++:
 *Editar → Preferencias → Ver → Cursor → Icono del cursor para el lápiz → Mano con lápiz (mano derecha / mano izquierda)*.

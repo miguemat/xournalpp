@@ -168,23 +168,17 @@ TEST(HandCursor, settingsRoundTrip) {
 
 TEST(HandCursor, highlighterAndEraserHands) {
     const fs::path dir = fs::path(std::u8string(PROJECT_SOURCE_DIR) + u8"/resources/cursors");
-    for (auto kind: {HandKind::PEN, HandKind::HIGHLIGHTER}) {
+    // The three hands share the same framing and their tips are at the same place, so the hand does not jump when
+    // switching tools
+    for (auto kind: {HandKind::PEN, HandKind::HIGHLIGHTER, HandKind::ERASER}) {
         std::string error;
         auto img = HandImage::load(dir / defaultHandFileName(kind), error);
         ASSERT_TRUE(img) << defaultHandFileName(kind) << ": " << error;
+        EXPECT_NEAR(img->getWidth(), 1422, 1);
+        EXPECT_NEAR(img->getHeight(), 956, 1);
         ASSERT_TRUE(img->getDeclaredTip()) << defaultHandFileName(kind);
-        // The tips are at the left end of the drawing, at mid height of the pen
         EXPECT_LT(img->getDeclaredTip()->x, 0.02);
         EXPECT_NEAR(img->getDeclaredTip()->y, 361.0 / 956, 0.01);
-    }
-    {
-        // The hand holding an eraser: the erasing point is the lower left edge of the eraser
-        std::string error;
-        auto img = HandImage::load(dir / defaultHandFileName(HandKind::ERASER), error);
-        ASSERT_TRUE(img) << error;
-        ASSERT_TRUE(img->getDeclaredTip());
-        EXPECT_NEAR(img->getDeclaredTip()->x, 47.6 / 640, 0.01);
-        EXPECT_NEAR(img->getDeclaredTip()->y, 306.9 / 440, 0.01);
     }
 
     // The chisel tip and the body of the highlighter take the tool color
