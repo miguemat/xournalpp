@@ -1,0 +1,22 @@
+# Builds the Windows installer and the portable version of this fork ("Xournal++ Aula").
+# Run it from the "Actions" tab ("Run workflow"), or push to the aula-ciencias branch.
+# The installer and the portable zip are attached to the run as downloadable artifacts.
+name: Windows installer (Aula)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aula-ciencias
+
+jobs:
+  windows-x64:
+    uses: ./.github/workflows/make-installer-windows.yml
+    with:
+      runner: windows-2022
+      displayed_name: Windows x86_64
+      msystem: ucrt64
+      msys_package_env: ucrt-x86_64
+      publish_portable_version: true
+      build_type: RelWithDebInfo
+      artifact_version_suffix: -aula
