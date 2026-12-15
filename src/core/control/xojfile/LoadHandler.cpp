@@ -557,8 +557,15 @@ auto LoadHandler::openFile(fs::path const& filepath) -> std::unique_ptr<xoj::uti
         }
         std::array<char, MAX_MIMETYPE_LENGTH + 1> mimetype = {};
         // read the mimetype and a few more bytes to make sure we do not only read a subset
-        zip_fread(mimetypeFp.get(), mimetype.data(), MAX_MIMETYPE_LENGTH);
-        if (!strcmp(mimetype.data(), "application/xournal++")) {
+        const zip_int64_t mimetypeLength =
+                std::max(zip_fread(mimetypeFp.get(), mimetype.data(), MAX_MIMETYPE_LENGTH), static_cast<zip_int64_t>(0));
+        // Existing files contain surrounding whitespace (e.g. " application/xournal++\n"): ignore it
+        std::string_view mimetypeView(mimetype.data(), static_cast<size_t>(mimetypeLength));
+        constexpr std::string_view WHITESPACE = " \t\r\n";
+        const auto first = mimetypeView.find_first_not_of(WHITESPACE);
+        mimetypeView = first == std::string_view::npos ? std::string_view{} : mimetypeView.substr(first);
+        mimetypeView = mimetypeView.substr(0, mimetypeView.find_last_not_of(WHITESPACE) + 1);
+        if (mimetypeView != "application/xournal++") {
             throw std::runtime_error{FS(_F("The file \"{1}\" is no valid .xopp file (Mimetype wrong): \"{2}\"") %
                                         filepath.u8string() % mimetype.data())};
         }

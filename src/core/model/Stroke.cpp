@@ -31,6 +31,7 @@
 #include "util/TinyVector.h"                      // for TinyVector
 #include "util/i18n.h"                            // for FC, FORMAT_STR
 #include "util/serdesstream.h"                    // for serdes_stream
+#include "util/serializing/InputStreamException.h"  // for InputStreamException
 #include "util/serializing/ObjectInputStream.h"   // for ObjectInputStream
 #include "util/serializing/ObjectOutputStream.h"  // for ObjectOutputStream
 
@@ -193,11 +194,20 @@ void Stroke::readSerialized(ObjectInputStream& in) {
 
     this->width = in.readDouble();
 
-    this->toolType = static_cast<StrokeTool::Value>(in.readInt());
+    // The serialized data may come from another process (clipboard): validate the enum values
+    const int tool = in.readInt();
+    if (tool < 0 || static_cast<size_t>(tool) >= StrokeTool::NAMES.size()) {
+        throw InputStreamException(FS(FORMAT_STR("Invalid stroke tool type: {1}") % tool), __FILE__, __LINE__);
+    }
+    this->toolType = static_cast<StrokeTool::Value>(tool);
 
     this->fill = in.readInt();
 
-    this->capStyle = static_cast<StrokeCapStyle::Value>(in.readInt());
+    const int cap = in.readInt();
+    if (cap < 0 || static_cast<size_t>(cap) >= StrokeCapStyle::NAMES.size()) {
+        throw InputStreamException(FS(FORMAT_STR("Invalid stroke cap style: {1}") % cap), __FILE__, __LINE__);
+    }
+    this->capStyle = static_cast<StrokeCapStyle::Value>(cap);
 
     in.readData(this->points);
     this->lineStyle.readSerialized(in);

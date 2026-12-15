@@ -447,6 +447,23 @@ TEST(ControlLoadHandler, testLoadZipped) {
     EXPECT_EQ(std::string("12345"), text->getText());
 }
 
+TEST(ControlLoadHandler, testMimetypeCheck) {
+    // A correct mimetype without a trailing line break used to be rejected...
+    auto doc = loadTestDocument(GET_TESTFILE(u8"packaged_xopp/mimetype_no_newline.xopp"));
+    EXPECT_TRUE(doc);
+    // ... while a wrong mimetype used to be accepted.
+    EXPECT_THROW(LoadHandler{}.loadDocument(GET_TESTFILE(u8"packaged_xopp/mimetype_wrong.xopp")), std::runtime_error);
+}
+
+TEST(ControlLoadHandler, testCorruptImageDataDoesNotAbort) {
+    // Image data that is not a valid image must not trigger an assertion (it used to abort debug builds)
+    std::vector<std::string> errors;
+    LoadHandler handler(&errors);
+    std::unique_ptr<Document> doc;
+    EXPECT_NO_THROW(doc = handler.loadDocument(GET_TESTFILE(u8"load/image-corrupt-data.xopp")));
+    EXPECT_TRUE(doc);
+}
+
 TEST(ControlLoadHandler, testLoadUnzipped) {
     auto doc = loadTestDocument(GET_TESTFILE(u8"test1.unzipped.xoj"));
     ASSERT_TRUE(doc);

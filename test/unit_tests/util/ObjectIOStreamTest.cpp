@@ -404,7 +404,7 @@ TEST(UtilObjectIOStream, testReadStroke) {
     strokes[7].addPoint(Point(1., 2.));
     strokes[7].setPressure({42., 1332.});
     strokes[7].setFill(-42);
-    strokes[7].setToolType(static_cast<StrokeTool::Value>(42));
+    strokes[7].setToolType(StrokeTool::HIGHLIGHTER);
     strokes[7].setWidth(-1337.);
 
     // Test UTF8 paths
@@ -425,6 +425,26 @@ TEST(UtilObjectIOStream, testReadStroke) {
     } catch (const InputStreamException& e) {
         std::cerr << "InputStreamException testing stroke " << i << ": " << e.what() << std::endl;
         FAIL();
+    }
+}
+
+TEST(UtilObjectIOStream, testReadStrokeRejectsInvalidEnums) {
+    // Serialized data can come from another process via the clipboard: out-of-range enum values must be rejected
+    // instead of being used later as array indices.
+    for (int field = 0; field < 2; ++field) {
+        Stroke stroke;
+        stroke.addPoint(Point(1, 2));
+        stroke.addPoint(Point(3, 4));
+        if (field == 0) {
+            stroke.setToolType(static_cast<StrokeTool::Value>(42));
+        } else {
+            stroke.setStrokeCapStyle(static_cast<StrokeCapStyle::Value>(42));
+        }
+        std::string out_string = serializeStroke(stroke);
+        ObjectInputStream istream;
+        istream.read(out_string.c_str(), out_string.size());
+        Stroke in_stroke;
+        EXPECT_THROW(in_stroke.readSerialized(istream), InputStreamException);
     }
 }
 

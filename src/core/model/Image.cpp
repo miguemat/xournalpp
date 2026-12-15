@@ -52,16 +52,17 @@ void Image::setImage(std::string&& data) {
         this->format = nullptr;
     }
 
-    // FIXME: awful hack to try to parse the format
-    std::array<char*, 4096> buffer{};
+    // Feed the data to a pixbuf loader chunk by chunk until the format can be determined
+    constexpr size_t CHUNK_SIZE = 4096;
     xoj::util::GObjectSPtr<GdkPixbufLoader> loader(gdk_pixbuf_loader_new(), xoj::util::adopt);
-    size_t remaining = this->data.size();
-    while (remaining > 0) {
-        size_t readLen = std::min(remaining, buffer.size());
-        if (!gdk_pixbuf_loader_write(loader.get(), reinterpret_cast<const guchar*>(this->data.c_str()), readLen,
-                                     nullptr))
+    size_t offset = 0;
+    while (offset < this->data.size()) {
+        const size_t readLen = std::min(this->data.size() - offset, CHUNK_SIZE);
+        if (!gdk_pixbuf_loader_write(loader.get(), reinterpret_cast<const guchar*>(this->data.data() + offset),
+                                     readLen, nullptr)) {
             break;
-        remaining -= readLen;
+        }
+        offset += readLen;
 
         // Try to determine the format early, if possible
         this->format = gdk_pixbuf_loader_get_format(loader.get());
@@ -74,7 +75,11 @@ void Image::setImage(std::string&& data) {
     if (!this->format) {
         this->format = gdk_pixbuf_loader_get_format(loader.get());
     }
-    xoj_assert_message(this->format != nullptr, "could not parse the image format!");
+    if (!this->format) {
+        // The data comes from a file or the clipboard: report the problem instead of aborting
+        g_warning("Image: could not determine the image format (%zu bytes of data)", this->data.size());
+        return;
+    }
 
     // the format is owned by the pixbuf, so create a copy
     this->format = gdk_pixbuf_format_copy(this->format);

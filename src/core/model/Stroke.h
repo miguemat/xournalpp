@@ -27,7 +27,7 @@ class ShapeContainer;
 
 class StrokeTool {
 public:
-    enum Value { PEN, ERASER, HIGHLIGHTER };
+    enum Value : int { PEN, ERASER, HIGHLIGHTER };
     static constexpr std::array<const char8_t*, 3> NAMES = {u8"pen", u8"eraser", u8"highlighter"};
     StrokeTool(Value v): value(v) {}
 
@@ -42,7 +42,7 @@ private:
 
 class StrokeCapStyle {
 public:
-    enum Value {
+    enum Value : int {
         ROUND = 0,
         BUTT = 1,
         SQUARE = 2
