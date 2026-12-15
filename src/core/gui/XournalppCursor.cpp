@@ -678,8 +678,11 @@ auto XournalppCursor::getHandCursor(xoj::handcursor::HandKind kind) -> GdkCursor
     const double top = std::min(0.0, hand.tipY - extent);
     const double right = std::max(static_cast<double>(hand.width), hand.tipX + extent);
     const double bottom = std::max(static_cast<double>(hand.height), hand.tipY + extent);
-    const int width = static_cast<int>(std::ceil(right - left));
-    const int height = static_cast<int>(std::ceil(bottom - top));
+    // GTK 3 on Windows turns a cursor into a square bitmap, centering the picture but not moving the hotspot: the
+    // tip would be off by (width - height) / 2. Making the cursor square ourselves avoids this on every platform.
+    const int side = static_cast<int>(std::ceil(std::max(right - left, bottom - top)));
+    const int width = side;
+    const int height = side;
     const double tipX = hand.tipX - left;
     const double tipY = hand.tipY - top;
 

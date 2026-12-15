@@ -72,7 +72,7 @@ Hay tres manos, todas basadas en el dibujo del autor de esta versión (`resource
 |---|---|---|
 | Lápiz y puntero láser | Mano con rotulador (`mano-rotulador.svg`) | Punta y, si se activa, cuerpo del color de la herramienta |
 | Resaltador | Mano con resaltador de punta biselada (`mano-resaltador.svg`) | Punta y cuerpo del color del resaltador |
-| Borrador | Mano borrando con la goma del lápiz (`mano-borrador.svg`) | Colores fijos. Se dibuja encima el cuadrado del área que se borra, como en el cursor clásico |
+| Borrador | Mano sujetando una goma de dos colores (`mano-borrador.svg`) | Colores fijos. Se dibuja encima el cuadrado del área que se borra, como en el cursor clásico |
 
 **Dónde se elige.** En el mismo lugar que el resto de cursores de Xournal++:
 *Editar → Preferencias → Ver → Cursor → Icono del cursor para el lápiz → Mano con lápiz (mano derecha / mano izquierda)*.
@@ -113,8 +113,9 @@ un pequeño punto del color de la herramienta en la punta.
 
 La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de configuración de Xournal++.
 
-> Algunos sistemas limitan el tamaño de los cursores. Si en tu equipo la mano se ve recortada o pequeña, ajusta el
-> ancho en el diálogo.
+> El cursor se entrega siempre cuadrado. GTK 3 en Windows centra los cursores no cuadrados sin mover su punto activo,
+> lo que desplazaba la tinta respecto de la punta; al ser cuadrado, la punta queda exacta. Si en tu equipo la mano se
+> ve recortada o pequeña, ajusta el ancho en el diálogo.
 
 ## Cómo generar el instalador de Windows
 
