@@ -61,6 +61,8 @@ public:
         PageRef page;
         Layer* layer = nullptr;
         std::vector<const Stroke*> strokes;
+        /// Bounding box of each stroke when it was added, to detect strokes that were replaced in the meantime
+        std::vector<xoj::util::Rectangle<double>> strokeBoxes;
         xoj::util::Rectangle<double> bounds;
         Color color{0xff000000U};
     };
@@ -78,6 +80,11 @@ public:
     auto replaceByText(const Line& line, const std::string& text) -> Text*;
 
 private:
+    /// The page is still in the current document and the layer still on the page
+    auto isStillValid(const Line& line) const -> bool;
+    /// The stroke is still in the layer of the line, unchanged
+    static auto isStrokeStillThere(const Line& line, size_t i) -> bool;
+
     void scheduleFlush();
     void cancelTimer();
     auto ensureRecognizer() -> bool;

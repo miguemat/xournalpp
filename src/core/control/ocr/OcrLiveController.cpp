@@ -19,6 +19,7 @@
 #include "undo/InsertUndoAction.h"   // for InsertUndoAction
 #include "undo/UndoRedoHandler.h"    // for UndoRedoHandler
 #include "util/Range.h"              // for Range
+#include "util/Util.h"               // for npos
 #include "util/XojMsgBox.h"          // for XojMsgBox
 #include "util/i18n.h"               // for _
 
@@ -119,6 +120,25 @@ auto OcrLiveController::automaticFontSize(double handwritingHeight) -> double {
     return std::clamp(handwritingHeight * 0.9, 8.0, 120.0);
 }
 
+auto OcrLiveController::isStillValid(const Line& line) const -> bool {
+    Document* doc = control->getDocument();
+    if (!doc || !line.page || doc->indexOf(line.page) == npos) {
+        return false;  // e.g. another document was opened during the pause
+    }
+    for (const Layer* l: line.page->getLayersView()) {
+        if (l == line.layer) {
+            return true;
+        }
+    }
+    return false;  // the layer was deleted
+}
+
+auto OcrLiveController::isStrokeStillThere(const Line& line, size_t i) -> bool {
+    const Stroke* s = line.strokes[i];
+    // Comparing the bounding box guards against a new stroke allocated at the address of an erased one
+    return line.layer->indexOf(s) != Element::InvalidIndex && s->getBoundingBox() == line.strokeBoxes[i];
+}
+
 void OcrLiveController::onStrokeFinished(const PageRef& page, Layer* layer, Stroke* stroke) {
     if (!enabled || !stroke || !layer || !page) {
         return;
@@ -135,11 +155,12 @@ void OcrLiveController::onStrokeFinished(const PageRef& page, Layer* layer, Stro
     }
 
     if (!pending) {
-        pending = Line{page, layer, {}, box, stroke->getColor()};
+        pending = Line{page, layer, {}, {}, box, stroke->getColor()};
     } else {
         pending->bounds.unite(box);
     }
     pending->strokes.push_back(stroke);
+    pending->strokeBoxes.push_back(box);
     scheduleFlush();
 }
 
@@ -172,17 +193,18 @@ void OcrLiveController::flush() {
         // Too tall for a line of text: most likely a drawing, keep it as it is
         return;
     }
-    if (!ensureRecognizer()) {
+    if (!isStillValid(line) || !ensureRecognizer()) {
         return;
     }
 
     std::vector<InkStroke> ink;
     ink.reserve(line.strokes.size());
-    for (const Stroke* s: line.strokes) {
+    for (size_t i = 0; i < line.strokes.size(); ++i) {
         // The strokes may have been erased or undone during the pause
-        if (line.layer->indexOf(s) == Element::InvalidIndex) {
+        if (!isStrokeStillThere(line, i)) {
             continue;
         }
+        const Stroke* s = line.strokes[i];
         InkStroke points;
         points.reserve(s->getPointCount());
         for (const auto& p: s->getPointVector()) {
@@ -205,7 +227,7 @@ void OcrLiveController::flush() {
                                   reportError(result.error);
                                   return;
                               }
-                              if (!enabled || result.text.empty()) {
+                              if (!enabled || result.text.empty() || !isStillValid(line)) {
                                   return;
                               }
                               replaceByText(line, result.text);
@@ -230,11 +252,11 @@ auto OcrLiveController::replaceByText(const Line& line, const std::string& textC
 
     doc->lock();
     bool removedAny = false;
-    for (const Stroke* s: line.strokes) {
-        if (line.layer->indexOf(s) == Element::InvalidIndex) {
+    for (size_t i = 0; i < line.strokes.size(); ++i) {
+        if (!isStrokeStillThere(line, i)) {
             continue;
         }
-        auto removed = line.layer->removeElement(s);
+        auto removed = line.layer->removeElement(line.strokes[i]);
         deleteAction->addElement(line.layer, std::move(removed.e), removed.pos);
         removedAny = true;
     }
