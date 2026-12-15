@@ -4953,3 +4953,130 @@ msgstr "Archivo de notas Xournal++"
 msgid "Xournal++ page template file"
 msgstr "Archivo de plantilla de Xournal++"
 
+#: aula-ciencias (OCR Live)
+msgid "OCR _Live (handwriting to text)"
+msgstr "OCR en _vivo (escritura a texto)"
+
+#: aula-ciencias (OCR Live)
+msgid "Convert the current line now"
+msgstr "Convertir ahora la línea actual"
+
+#: aula-ciencias (OCR Live)
+msgid "OCR Live settings…"
+msgstr "Configuración de OCR en vivo…"
+
+#: aula-ciencias (OCR Live)
+msgid "OCR Live (handwriting to text)"
+msgstr "OCR en vivo (escritura a texto)"
+
+#: aula-ciencias (OCR Live)
+msgid "OCR Live settings"
+msgstr "Configuración de OCR en vivo"
+
+#: aula-ciencias (OCR Live)
+msgid "When OCR Live is on (F7), every line you write with the pen is converted to text after a short pause, using the font, size and color below. Drawings are left as they are. Undo (Ctrl+Z) brings the handwriting back."
+msgstr "Con el OCR en vivo activado (F7), cada línea que escribes con el lápiz se convierte en texto tras una breve pausa, con la fuente, el tamaño y el color de abajo. Los dibujos no se tocan. Deshacer (Ctrl+Z) recupera la escritura a mano."
+
+#: aula-ciencias (OCR Live)
+msgid "Font and size"
+msgstr "Fuente y tamaño"
+
+#: aula-ciencias (OCR Live)
+msgid "The speed of light is 300 000 km/s"
+msgstr "La velocidad de la luz es 300 000 km/s"
+
+#: aula-ciencias (OCR Live)
+msgid "Automatic size (follow my handwriting)"
+msgstr "Tamaño automático (según mi letra)"
+
+#: aula-ciencias (OCR Live)
+msgid "Same color as the pen"
+msgstr "Mismo color que el lápiz"
+
+#: aula-ciencias (OCR Live)
+msgid "Behavior"
+msgstr "Comportamiento"
+
+#: aula-ciencias (OCR Live)
+msgid "Pause before converting (ms)"
+msgstr "Pausa antes de convertir (ms)"
+
+#: aula-ciencias (OCR Live)
+msgid "Maximum line height (pt)"
+msgstr "Altura máxima de línea (pt)"
+
+#: aula-ciencias (OCR Live)
+msgid "Anything taller is treated as a drawing and never converted."
+msgstr "Lo que sea más alto se considera un dibujo y nunca se convierte."
+
+#: aula-ciencias (OCR Live)
+msgid "Recognition"
+msgstr "Reconocimiento"
+
+#: aula-ciencias (OCR Live)
+msgid "Handwriting language"
+msgstr "Idioma de la escritura"
+
+#: aula-ciencias (OCR Live)
+msgid "Windows handwriting recognition (built in)"
+msgstr "Reconocimiento de escritura de Windows (integrado)"
+
+#: aula-ciencias (OCR Live)
+msgid "External program"
+msgstr "Programa externo"
+
+#: aula-ciencias (OCR Live)
+msgid "Engine"
+msgstr "Motor"
+
+#: aula-ciencias (OCR Live)
+msgid "Program"
+msgstr "Programa"
+
+#: aula-ciencias (OCR Live)
+msgid "Keep the program running (faster)"
+msgstr "Mantener el programa abierto (más rápido)"
+
+#: aula-ciencias (OCR Live)
+msgid "Convert handwriting to text"
+msgstr "Convertir escritura a texto"
+
+#: aula-ciencias (OCR Live)
+msgid "OCR Live: "
+msgstr "OCR en vivo: "
+
+#: aula-ciencias (OCR Live)
+msgid "The recognizer exited with an error"
+msgstr "El reconocedor terminó con un error"
+
+#: aula-ciencias (OCR Live)
+msgid "The recognizer stopped unexpectedly"
+msgstr "El reconocedor se detuvo inesperadamente"
+
+#: aula-ciencias (OCR Live)
+msgid "The recognizer reported an error"
+msgstr "El reconocedor informó un error"
+
+#: aula-ciencias (OCR Live)
+msgid "The Windows recognition helper is missing: "
+msgstr "Falta el asistente de reconocimiento de Windows: "
+
+#: aula-ciencias (OCR Live)
+msgid "Windows handwriting recognition"
+msgstr "Reconocimiento de escritura de Windows"
+
+#: aula-ciencias (OCR Live)
+msgid "The Windows handwriting recognition is only available on Windows. Choose an external program."
+msgstr "El reconocimiento de escritura de Windows solo está disponible en Windows. Elige un programa externo."
+
+#: aula-ciencias (OCR Live)
+msgid "No recognition program is configured (OCR Live settings)."
+msgstr "No hay ningún programa de reconocimiento configurado (configuración de OCR en vivo)."
+
+#: aula-ciencias (OCR Live)
+msgid "Invalid recognition command: "
+msgstr "Comando de reconocimiento no válido: "
+
+#: aula-ciencias (OCR Live)
+msgid "Unknown recognition engine: "
+msgstr "Motor de reconocimiento desconocido: "
