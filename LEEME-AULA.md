@@ -12,6 +12,7 @@ Versión de Xournal++ pensada para docentes de ciencias. Se basa en la rama `mas
 | Comprobación de tipo de archivo `.xopp` invertida | Se rechazaba un archivo con el tipo correcto y se aceptaba cualquier otro | Se compara ignorando espacios y saltos de línea |
 | Detección del formato de imágenes | Siempre se leían los mismos primeros 4 KB | Se lee el archivo por bloques. Una imagen dañada ya no cierra la versión de depuración |
 | Pegado desde el portapapeles | Valores inválidos de herramienta o terminación de trazo se guardaban y luego se leían fuera de rango | Se rechazan al leerlos |
+| Deshacer "Nueva página" | Después de deshacerla, el programa seguía en la página borrada ("Página 2 de 2" con una sola página), la vista quedaba vacía y las acciones sobre la página no hacían nada | Al deshacer se vuelve a una página que existe, como al eliminar una página |
 | Nombre de las paletas en español | En Preferencias → Paleta todas decían "La paleta no tiene Nombre": se buscaba la palabra traducida ("Nombre") en vez de `Name:` | Se busca siempre `Name:` |
 
 ### 2. OCR en vivo (escritura a mano → texto)
@@ -236,7 +237,27 @@ Name: Mi paleta de biología
 200  30  30 Sangre oxigenada
 ```
 
-### 9. Exportar una pizarra oscura para papel blanco
+### 9. Pizarras listas
+
+En **Cuaderno → Fondo de papel**, después de los fondos de siempre, hay cinco pizarras: **Pizarra verde**,
+**Pizarra verde cuadriculada**, **Pizarra verde rayada**, **Pizarra negra** y **Pizarra negra cuadriculada**.
+También aparecen en la flecha del botón *Nueva página* y en *Cuaderno → Configurar Plantilla de Página*.
+
+- Al elegir una, la página toma el color de la pizarra y el fondo, con líneas suaves que se ven en el proyector.
+  No hace falta cambiar el color del papel a mano.
+- **Aplicar a todas las páginas** (al final del mismo menú) convierte todo el cuaderno en pizarra.
+- Las páginas nuevas que se agregan después de una pizarra también son pizarra.
+- Para volver al papel normal, elige cualquier otro fondo (por ejemplo *Cuadriculado*): la página vuelve a ser
+  blanca.
+- Todo se deshace con Ctrl+Z, incluido el color.
+- Para que **cada clase nueva empiece en pizarra**, en *Cuaderno → Configurar Plantilla de Página* elige la pizarra
+  en *Fondo* (el color de fondo cambia solo), desmarca *Copiar el fondo de página actual en su lugar* y pulsa
+  Aceptar. Desde entonces, Archivo → Nuevo abre un cuaderno en pizarra.
+
+En el archivo, una pizarra es un fondo normal con el color de papel de la pizarra, así que un Xournal++ normal la
+muestra igual.
+
+### 10. Exportar una pizarra oscura para papel blanco
 
 En **Archivo → Exportar como…** (Ctrl+E), la ventana de exportar tiene una casilla nueva: **Versión para papel
 blanco (para imprimir)**. Sirve para PDF, PNG y SVG. Solo cambia el archivo exportado: el cuaderno sigue con su
@@ -281,7 +302,8 @@ Desde la línea de comandos se usa `--export-print-version`, por ejemplo
   `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` (cálculo),
   `BaseShapeHandler.cpp` y `StrokeHandler.cpp` (uso), `src/core/view/overlays/SnapMarkers.*` (marcadores) y
   `src/core/gui/dialog/SnapSettingsDialog.*`; los fondos en `src/core/view/background/ScienceBackgroundViews.*`; la tiza en `src/core/view/ChalkTexture.*`,
-  `StrokeView.cpp` y `StrokeToolView.cpp` (estilo de línea `chalk` en `LineStyle`/`StrokeStyle`); las paletas en `palettes/`; la versión para papel blanco en `src/core/control/aula/PrintVersion.*`
+  `StrokeView.cpp` y `StrokeToolView.cpp` (estilo de línea `chalk` en `LineStyle`/`StrokeStyle`); las paletas en `palettes/`; las pizarras en `resources-templates/pagetemplates.ini.in` (clave `board`) y
+  `src/core/control/aula/Chalkboard.*`; la versión para papel blanco en `src/core/control/aula/PrintVersion.*`
   (la usan `CustomExportJob` y `XournalMain`);
   el menú Aula en `src/core/control/aula/` (expresiones, graficador, fórmulas, biblioteca, inserción) y
   `src/core/gui/dialog/aula/`. Las figuras incluidas se generan con `tools/aula/generar_figuras.py`.
@@ -290,5 +312,5 @@ Desde la línea de comandos se usa `--export-print-version`, por ejemplo
 - Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`, `ExpressionTest.cpp`,
   `FigureLibraryTest.cpp`, `FormulaTest.cpp`, `CalculusTest.cpp`, `RegionFillTest.cpp`,
   `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp`, `ObjectIOStreamTest.cpp`,
-  `StrokeStyleTest.cpp`, `ColorPaletteTest.cpp` y `PrintVersionTest.cpp`.
-  En Linux pasan 206 de 206 con AddressSanitizer y UBSan.
+  `StrokeStyleTest.cpp`, `ColorPaletteTest.cpp`, `PrintVersionTest.cpp` y `ChalkboardTest.cpp`.
+  En Linux pasan 209 de 209 con AddressSanitizer y UBSan.

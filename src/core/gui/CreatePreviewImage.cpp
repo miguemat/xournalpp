@@ -1,5 +1,6 @@
 #include "CreatePreviewImage.h"
 
+#include "control/aula/Chalkboard.h"  // for boardColor
 #include "model/PageType.h"  // for PageType
 #include "util/Color.h"      // for Color
 #include "util/raii/CairoWrappers.h"
@@ -17,7 +18,8 @@ auto createPreviewImage(const PageType& pt) -> GtkWidget* {
 
     cairo_scale(cr, zoom, zoom);
 
-    auto bgView = xoj::view::BackgroundView::createRuled(PREVIEW_WIDTH / zoom, PREVIEW_HEIGHT / zoom, Colors::white, pt,
+    auto bgView = xoj::view::BackgroundView::createRuled(PREVIEW_WIDTH / zoom, PREVIEW_HEIGHT / zoom,
+                                                         xoj::aula::board::boardColor(pt).value_or(Colors::white), pt,
                                                          1. / zoom);
     bgView->draw(cr);
 

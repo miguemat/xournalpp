@@ -73,3 +73,31 @@ format=loglog
 [hexagonal]
 name=Hexagonal (chemistry)
 format=hexagonal
+
+## Aula de ciencias: chalkboards. The key "board" gives the paper color that the page gets when the background is
+## chosen; "af1" is the color of the ruling on dark paper (the default gray is almost invisible on green).
+
+[boardGreen]
+name=Green chalkboard
+format=plain
+config=board=1f4a32
+
+[boardGreenGraph]
+name=Green chalkboard, graph
+format=graph
+config=board=1f4a32,af1=4c7d61
+
+[boardGreenRuled]
+name=Green chalkboard, ruled
+format=ruled
+config=board=1f4a32,af1=4c7d61
+
+[boardBlack]
+name=Black chalkboard
+format=plain
+config=board=1c1c1c
+
+[boardBlackGraph]
+name=Black chalkboard, graph
+format=graph
+config=board=1c1c1c,af1=474747

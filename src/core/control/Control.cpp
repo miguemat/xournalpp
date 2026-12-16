@@ -11,6 +11,7 @@
 #include <string>      // for string
 #include <utility>     // for move
 
+#include "control/aula/Chalkboard.h"  // for boardColor
 #include "control/AudioController.h"                             // for Audi...
 #include "control/ClipboardHandler.h"                            // for Clip...
 #include "control/CompassController.h"                           // for Comp...
@@ -709,7 +710,8 @@ void Control::addDefaultPage(const std::optional<PageTemplateSettings>& pageTemp
     const auto& model = pageTemplate.value_or(this->settings->getPageTemplateSettings());
 
     auto page = std::make_shared<XojPage>(model.getPageWidth(), model.getPageHeight());
-    page->setBackgroundColor(model.getBackgroundColor());
+    page->setBackgroundColor(
+            xoj::aula::board::boardColor(model.getBackgroundType()).value_or(model.getBackgroundColor()));
     page->setBackgroundType(model.getBackgroundType());
 
     if (doc == nullptr || doc == this->doc) {

@@ -13,7 +13,7 @@
 PageBackgroundChangedUndoAction::PageBackgroundChangedUndoAction(const PageRef& page, const PageType& origType,
                                                                  size_t origPdfPage,
                                                                  BackgroundImage origBackgroundImage, double origW,
-                                                                 double origH):
+                                                                 double origH, std::optional<Color> origColor):
         UndoAction("PageBackgroundChangedUndoAction") {
     this->page = page;
     this->origType = origType;
@@ -21,6 +21,7 @@ PageBackgroundChangedUndoAction::PageBackgroundChangedUndoAction(const PageRef& 
     this->origBackgroundImage = std::move(origBackgroundImage);
     this->origW = origW;
     this->origH = origH;
+    this->origColor = origColor;
     this->newType.format = PageTypeFormat::Plain;
 }
 
@@ -34,6 +35,7 @@ auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
     this->newBackgroundImage = this->page->getBackgroundImage();
     this->newW = this->page->getWidth();
     this->newH = this->page->getHeight();
+    this->newColor = this->page->getBackgroundColor();
 
     auto pageNr = doc->indexOf(this->page);
     if (pageNr == npos) {
@@ -47,6 +49,9 @@ auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
     }
 
     this->page->setBackgroundType(this->origType);
+    if (this->origColor) {
+        this->page->setBackgroundColor(*this->origColor);
+    }
     if (this->origType.isPdfPage()) {
         this->page->setBackgroundPdfPageNr(this->origPdfPage);
     } else if (this->origType.isImagePage()) {
@@ -79,6 +84,9 @@ auto PageBackgroundChangedUndoAction::redo(Control* control) -> bool {
     }
 
     this->page->setBackgroundType(this->newType);
+    if (this->origColor) {
+        this->page->setBackgroundColor(this->newColor);
+    }
     if (this->newType.isPdfPage()) {
         this->page->setBackgroundPdfPageNr(this->newPdfPage);
     } else if (this->newType.isImagePage()) {

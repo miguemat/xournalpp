@@ -1,7 +1,11 @@
 #include "InsertDeletePageUndoAction.h"
 
+#include <algorithm>  // for min
+
 #include "control/Control.h"        // for Control
 #include "control/ScrollHandler.h"  // for ScrollHandler
+#include "gui/MainWindow.h"         // for MainWindow
+#include "gui/XournalView.h"        // for XournalView
 #include "gui/XournalppCursor.h"    // for XournalppCursor
 #include "model/Document.h"         // for Document
 #include "model/PageRef.h"          // for PageRef
@@ -74,7 +78,17 @@ auto InsertDeletePageUndoAction::deletePage(Control* control) -> bool {
     control->firePageDeleted(pNr);
     doc->lock();
     doc->deletePage(pNr);
+    const size_t pageCount = doc->getPageCount();
     doc->unlock();
+
+    // As Control::deletePage() does: go to a page that still exists. Otherwise, after undoing "New page" the
+    // current page is past the end ("page 2 of 2" with one page) and the page actions do nothing.
+    if (pageCount > 0) {
+        control->getScrollHandler()->scrollToPage(std::min(pNr, pageCount - 1));
+    }
+    if (auto* win = control->getWindow()) {
+        win->getXournal()->forceUpdatePagenumbers();
+    }
     return true;
 }
 

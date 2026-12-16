@@ -8,6 +8,7 @@
 #include <gio/gio.h>                // for GFile
 #include <glib.h>                   // for g_error_free
 
+#include "control/aula/Chalkboard.h"                     // for boardColor, paperColorAfterChange
 #include "control/settings/PageTemplateSettings.h"       // for PageTemplate...
 #include "control/settings/Settings.h"                   // for Settings
 #include "gui/MainWindow.h"                              // for MainWindow
@@ -215,6 +216,7 @@ auto PageBackgroundChangeController::commitPageTypeChange(size_t pageNum, const 
     BackgroundImage origBackgroundImage = page->getBackgroundImage();
     const size_t origPdfPage = page->getPdfPageNr();
     PageType origType = page->getBackgroundType();
+    std::optional<Color> origColor;
 
     // Apply the new background
     if (std::holds_alternative<BackgroundImage>(param)) {  // Image background
@@ -223,11 +225,16 @@ auto PageBackgroundChangeController::commitPageTypeChange(size_t pageNum, const 
     } else if (std::holds_alternative<size_t>(param)) {  // PDF background
         setPagePdfBackground(page, std::get<size_t>(param), doc);
     } else {
+        // A chalkboard also sets the paper color; leaving a chalkboard gives white paper again
+        if (auto color = xoj::aula::board::paperColorAfterChange(origType, pageType)) {
+            origColor = page->getBackgroundColor();
+            page->setBackgroundColor(*color);
+        }
         page->setBackgroundType(pageType);
     }
 
     return std::make_unique<PageBackgroundChangedUndoAction>(page, origType, origPdfPage, origBackgroundImage, origW,
-                                                             origH);
+                                                             origH, origColor);
 }
 auto PageBackgroundChangeController::commitPageSizeChange(const size_t pageNum, const PaperSize& pageSize)
         -> std::unique_ptr<UndoAction> {
@@ -351,9 +358,10 @@ void PageBackgroundChangeController::insertNewPage(size_t position, bool automat
         // Create a new page from template
         page->setBackgroundType(pageTypeForNewPages.value());
 
-        // Set background Color
+        // Set background Color (a chalkboard brings its own)
         const auto& model = control->getSettings()->getPageTemplateSettings();
-        page->setBackgroundColor(model.getBackgroundColor());
+        page->setBackgroundColor(
+                xoj::aula::board::boardColor(pageTypeForNewPages.value()).value_or(model.getBackgroundColor()));
 
         afterConfigured(std::move(page));
     }

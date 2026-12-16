@@ -15,6 +15,7 @@
 #include "gui/Builder.h"                          // for Builder
 #include "gui/dialog/FileChooserFiltersHelper.h"  // for addFilterXopt
 #include "gui/dialog/XojOpenDlg.h"                // for XojOpenDlg
+#include "control/aula/Chalkboard.h"  // for paperColorAfterChange
 #include "gui/menus/popoverMenus/PageTypeSelectionPopoverGridOnly.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
 #include "model/FormatDefinitions.h"  // for FormatUnits, XOJ_UNITS
@@ -98,6 +99,11 @@ void PageTemplateDialog::updateDataFromModel() {
 }
 
 void PageTemplateDialog::changeCurrentPageBackground(const PageTypeInfo& info) {
+    // A chalkboard brings its paper color (and leaving one gives white paper), as on the pages
+    if (auto color = xoj::aula::board::paperColorAfterChange(model.getBackgroundType(), info.page)) {
+        GdkRGBA rgba = Util::rgb_to_GdkRGBA(*color);
+        gtk_color_chooser_set_rgba(backgroundColorChooser, &rgba);
+    }
     model.setBackgroundType(info.page);
 
     gtk_label_set_text(backgroundTypeLabel, info.name.c_str());

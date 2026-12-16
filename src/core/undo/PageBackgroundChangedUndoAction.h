@@ -11,11 +11,13 @@
 
 #pragma once
 
-#include <string>  // for string
+#include <optional>  // for optional
+#include <string>    // for string
 
 #include "model/BackgroundImage.h"  // for BackgroundImage
 #include "model/PageRef.h"          // for PageRef
 #include "model/PageType.h"         // for PageType
+#include "util/Color.h"             // for Color
 #include "util/Util.h"              // for npos
 
 #include "UndoAction.h"  // for UndoAction
@@ -26,7 +28,8 @@ class Control;
 class PageBackgroundChangedUndoAction: public UndoAction {
 public:
     PageBackgroundChangedUndoAction(const PageRef& page, const PageType& origType, size_t origPdfPage,
-                                    BackgroundImage origBackgroundImage, double origW, double origH);
+                                    BackgroundImage origBackgroundImage, double origW, double origH,
+                                    std::optional<Color> origColor = std::nullopt);
     ~PageBackgroundChangedUndoAction() override;
 
 public:
@@ -47,4 +50,8 @@ private:
     BackgroundImage newBackgroundImage;
     double newW = 0;
     double newH = 0;
+
+    /// Set when the change also changed the paper color (chalkboard backgrounds)
+    std::optional<Color> origColor;
+    Color newColor{};
 };

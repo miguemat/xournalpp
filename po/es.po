@@ -6138,3 +6138,23 @@ msgstr ""
 "Exportar la versión para papel blanco\n"
 "                                       El papel oscuro pasa a blanco, la tiza a línea continua y\n"
 "                                       los colores claros a un tono más oscuro (las imágenes no cambian)\n"
+
+#: aula-ciencias
+msgid "Green chalkboard"
+msgstr "Pizarra verde"
+
+#: aula-ciencias
+msgid "Green chalkboard, graph"
+msgstr "Pizarra verde cuadriculada"
+
+#: aula-ciencias
+msgid "Green chalkboard, ruled"
+msgstr "Pizarra verde rayada"
+
+#: aula-ciencias
+msgid "Black chalkboard"
+msgstr "Pizarra negra"
+
+#: aula-ciencias
+msgid "Black chalkboard, graph"
+msgstr "Pizarra negra cuadriculada"
