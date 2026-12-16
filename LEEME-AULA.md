@@ -72,75 +72,41 @@ Los trazos que siguen en la misma línea se juntan y se reconocen juntos. Para d
 al menos 20 puntos, aunque la palabra empiece con un punto, una tilde o un trazo corto; así una palabra no se parte
 en letras sueltas. Un punto aislado (menos de 6 puntos de ancho y de alto) no se convierte.
 
-### 4. Imán de puntos (unir líneas sin huecos)
+### 4. Imán de puntos (unir líneas sin huecos, tangentes y perpendiculares)
 
-Con las herramientas de **línea recta, flecha, rectángulo y sistema de coordenadas**, si empiezas o terminas cerca de
-otro trazo de la misma capa, el punto se pega a él:
+Funciona como los "puntos de ajuste" de PowerPoint o de los programas de CAD. Con las herramientas de **línea recta,
+flecha, rectángulo y sistema de coordenadas**, el inicio y el final de la figura se pegan a los puntos notables de
+los trazos cercanos de la misma capa. Mientras dibujas, los puntos cercanos se marcan en azul. El que se va a usar
+aparece en naranja, con su nombre.
 
-1. primero a los **extremos** de las líneas y a las **esquinas** de las figuras (rectángulos, triángulos, flechas);
-2. si no hay ninguno cerca, a la **línea** misma, por ejemplo para empezar un segmento justo sobre una
-   circunferencia o en medio de otro segmento.
+| Símbolo | Punto | Dónde |
+|---|---|---|
+| cuadrado | **Extremo** | extremos de líneas y esquinas de figuras |
+| triángulo | **Punto medio** | mitad de cada segmento recto |
+| círculo con cruz | **Centro** | centro de circunferencias, elipses y rectángulos |
+| círculo sobre una recta | **Tangente** | donde una recta que empieza fuera toca una curva |
+| guía punteada | **Tangente**, **Prolongación**, **Perpendicular** | si la recta empieza sobre un trazo: su tangente (en una curva), su prolongación (desde el extremo de una recta) o su perpendicular (la normal) |
+| reloj de arena | **Sobre la línea** | cualquier punto de un trazo, si no hay otro punto cerca |
 
-El radio de atracción es de 12 píxeles de pantalla, igual con cualquier zoom. Más lejos no se fuerza nada.
+Más lejos que la distancia de atracción (12 píxeles de pantalla por defecto, igual con cualquier zoom) no se fuerza
+nada.
 
-- Se activa o desactiva en *Editar → Imán de puntos (unir extremos de líneas)*, junto a *Acople de giro* y
-  *Acople de retícula*.
+**A mano alzada.** Con el *reconocedor de formas*, si una recta dibujada a mano se reconoce, sus extremos también se
+pegan, con un radio un poco mayor porque el pulso es menos preciso.
+
+- Se activa o desactiva en *Editar → Imán de puntos (unir extremos de líneas)*.
+- *Editar → Opciones del imán…* permite elegir puntos medios y centros, tangentes y perpendiculares, atracción a
+  cualquier punto del trazo, mostrar los puntos, rectas a mano alzada y la distancia de atracción.
 - **Mantén Alt** mientras dibujas para soltar el imán en ese trazo.
 - El imán tiene prioridad sobre la retícula y el giro. Cuando no está pegado, la retícula y el giro funcionan como siempre.
-- Los ajustes se guardan en `endpoint-snapping.ini` (`radiusPx` de 4 a 40, `snapToLines` para la atracción a líneas).
+- Los ajustes se guardan en `endpoint-snapping.ini`.
 
-### 3. Cursor "mano con lápiz"
-
-Hay tres manos, todas basadas en el dibujo del autor de esta versión (`resources/cursors/`):
-
-| Herramienta | Mano | Color |
-|---|---|---|
-| Lápiz y puntero láser | Mano con rotulador (`mano-rotulador.svg`) | Punta y, si se activa, cuerpo del color de la herramienta |
-| Resaltador | Mano con resaltador de punta biselada (`mano-resaltador.svg`) | Punta y cuerpo del color del resaltador |
-| Borrador | Mano sujetando una goma blanca (`mano-borrador.svg`), dibujo del autor con el mismo encuadre que la del rotulador | Colores fijos. El punto de borrado es el borde exterior de la goma; encima se dibuja el cuadrado del área que se borra, como en el cursor clásico |
-
-**Dónde se elige.** En el mismo lugar que el resto de cursores de Xournal++:
-*Editar → Preferencias → Ver → Cursor → Icono del cursor para el lápiz → Mano con lápiz (mano derecha / mano izquierda)*.
-Junto a esa lista, el botón **Personalizar mano…** abre la configuración de la mano. La misma ventana también está en
-*Herramientas → Cursor de mano…*.
-
-**Cuándo se ve.** Por defecto, la mano aparece **solo al escribir**, es decir, con el lápiz apoyado o el botón del
-ratón presionado. El resto del tiempo se ve el cursor normal de Xournal++, igual que con "Punto pequeño". Si se
-desmarca la casilla, la mano también se ve al mover el lápiz o el ratón sin escribir.
-
-**Resaltar posición del cursor.** Si esta opción de Preferencias está activada, el círculo se dibuja alrededor de la
-punta, con el radio y los colores elegidos.
-
-**Otras opciones de *Personalizar mano…*:**
-- **Imagen de la mano con lápiz**: la de por defecto o una propia en **SVG, PNG o JPG**.
-- **Vista previa**: muestra la mano con una línea de tinta; **haz clic sobre la punta** para marcar dónde sale la tinta.
-- **Casillas**: mostrar la mano solo al escribir, usar mano también para el resaltador y para el borrador, y pintar
-  el cuerpo del lápiz con el color de la herramienta.
-- **Ancho del cursor** (48–256 píxeles) y un color para probar la vista previa.
-
-La mano izquierda se genera como espejo automático de la derecha.
-
-#### Cómo preparar tu propia mano en SVG
-
-Con Inkscape u otro editor, añade estas marcas a tu dibujo:
-
-| Marca | Efecto |
-|---|---|
-| `class="punta"` | se pinta con el color de la herramienta |
-| `class="punta-oscura"` | se pinta con un tono más oscuro de ese color |
-| `class="cuerpo"` | se pinta con el color de la herramienta si la opción está activada |
-| `class="cuerpo-oscuro"` | igual que `cuerpo`, pero más oscuro |
-| `id="hotspot"` | un círculo pequeño e invisible en la punta: su centro es el punto donde sale la tinta |
-
-Si el SVG no tiene `id="hotspot"`, o si subes un PNG o JPG, basta con hacer clic sobre la punta en la vista previa.
-Una imagen PNG o JPG no tiene piezas separadas, así que no se puede colorear el lápiz entero: en su lugar se dibuja
-un pequeño punto del color de la herramienta en la punta.
-
-La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de configuración de Xournal++.
-
-> El cursor se entrega siempre cuadrado. GTK 3 en Windows centra los cursores no cuadrados sin mover su punto activo,
-> lo que desplazaba la tinta respecto de la punta; al ser cuadrado, la punta queda exacta. Si en tu equipo la mano se
-> ve recortada o pequeña, ajusta el ancho en el diálogo.
+Ejemplos de clase:
+- Una recta tangente a una circunferencia desde un punto exterior: empieza en el punto y acércate al borde. Aparece
+  *Tangente*.
+- La tangente y la normal en un punto de una curva, por ejemplo la velocidad y la fuerza centrípeta en un movimiento
+  circular: empieza sobre la curva y sigue la guía punteada.
+- Un radio: empieza en el *Centro*.
 
 ## Cómo generar el instalador de Windows
 
@@ -164,10 +130,11 @@ La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de config
 
 - Código nuevo: `src/core/control/ocr/`, `src/core/gui/dialog/OcrLiveDialog.*`, `resources/ocr/`; el cursor en
   `src/core/gui/handcursor/`, `src/core/gui/dialog/HandCursorDialog.*`, `resources/cursors/` y
-  `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` y
-  `BaseShapeHandler.cpp`.
+  `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` (cálculo),
+  `BaseShapeHandler.cpp` y `StrokeHandler.cpp` (uso), `src/core/view/overlays/SnapMarkers.*` (marcadores) y
+  `src/core/gui/dialog/SnapSettingsDialog.*`.
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
 - Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`,
   `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`.
-  En Linux pasan 159 de 159 con AddressSanitizer y UBSan.
+  En Linux pasan 165 de 165 con AddressSanitizer y UBSan.

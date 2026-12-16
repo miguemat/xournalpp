@@ -19,6 +19,7 @@
 
 #include <gdk/gdk.h>  // for GdkEventKey
 
+#include "control/tools/EndpointSnapping.h"  // for SnapResult
 #include "model/PageRef.h"  // for PageRef
 #include "model/Point.h"    // for Point
 #include "util/Range.h"     // for Range
@@ -64,6 +65,14 @@ public:
      * @brief Get the shape's points.
      */
     const std::vector<Point>& getShape() const;
+
+    /// Snapping to strokes ("magnet"), for the view: the point in use and the notable points near the pen
+    const xoj::snapping::SnapResult& getSnapInfo() const { return snapInfo; }
+    /// How the start point was attracted to a stroke, if it was
+    const std::optional<xoj::snapping::SnapPoint>& getStartSnap() const { return startSnap; }
+    const Point& getStartPoint() const { return startPoint; }
+    /// Last zoom of an input event (markers have a fixed size on screen)
+    double getLastZoom() const { return lastZoom; }
 
 private:
     /**
@@ -111,10 +120,15 @@ protected:
     SnapToGridInputHandler snappingHandler;
 
     /**
-     * Endpoint snapping ("magnet"): the point of an existing stroke that p is attracted to, if any.
-     * Holding Alt turns it off.
+     * Snapping to strokes ("magnet"): the point of an existing stroke that p is attracted to, if any, and the
+     * notable points near p. Holding Alt turns it off.
+     * @param asEnd whether p is the end of the shape (tangents and perpendiculars from the start point)
      */
-    std::optional<Point> snapToStrokes(const Point& p, double zoom, bool alt) const;
+    xoj::snapping::SnapResult snapToStrokes(const Point& p, double zoom, bool alt, bool asEnd) const;
+    /// Extent of the snapping markers, in page coordinates
+    Range computeMarkerRange() const;
+    /// Forget the snapping markers (before the view is blitted to the page buffer)
+    void clearSnapMarkers();
     /**
      * The end point of the shape: currPoint attracted to an existing stroke if it is near one, otherwise snapped
      * to the grid (and to the rotation if withRotation).
@@ -122,6 +136,13 @@ protected:
     Point snapEndPoint(bool alt, bool withRotation) const;
     /// Whether currPoint was attracted to an existing stroke
     bool currPointOnStroke = false;
+    /// Whether the shape is a line from startPoint to currPoint (tangents and perpendiculars make sense)
+    bool lineLike = false;
+    std::optional<xoj::snapping::SnapPoint> startSnap;
+    xoj::snapping::SnapResult snapInfo;
+    double lastZoom = 1;
+    /// Extent of the markers drawn last, to be repainted when they change
+    Range markerRange;
 
     Point currPoint;
     Point buttonDownPoint;  // used for tapSelect and filtering - never snapped to grid.

@@ -15,7 +15,8 @@
 #include "control/layer/LayerController.h"            // for LayerController
 #include "control/settings/Settings.h"                // for Settings
 #include "control/settings/SettingsEnums.h"           // for EmptyLastPageAppendType
-#include "control/shaperecognizer/ShapeRecognizer.h"  // for ShapeRecognizer
+#include "control/shaperecognizer/ShapeRecognizer.h"
+#include "control/tools/EndpointSnapping.h"  // for findSnap  // for ShapeRecognizer
 #include "control/tools/InputHandler.h"               // for InputHandler::P...
 #include "control/tools/SnapToGridInputHandler.h"     // for SnapToGridInput...
 #include "gui/inputdevices/PositionInputData.h"       // for PositionInputData
@@ -164,6 +165,7 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
     if (!stroke) {
         return;
     }
+    this->lastZoom = zoom;
     finalizeStroke(pos.pressure);
 
     Layer* layer = page->getSelectedLayer();
@@ -215,6 +217,38 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
     control->fireStrokeFinished(page, layer, ptr);
 }
 
+void StrokeHandler::snapRecognizedLine(Stroke& line, const Layer& layer) const {
+    using namespace xoj::snapping;
+    const auto& s = EndpointSnapSettings::instance();
+    // A hand-drawn line is less precise than one drawn with the line tool: a larger radius
+    const double radius = 1.5 * s.radiusPx / std::max(lastZoom, 1e-3);
+
+    SnapQuery q;
+    q.radius = radius;
+    q.midpointsAndCenters = s.midpointsAndCenters;
+    q.snapToLines = s.snapToLines;
+    q.tangents = s.tangents;
+
+    Point a = line.getPoint(0);
+    Point b = line.getPoint(1);
+
+    q.p = a;
+    auto startSnap = findSnap(layer, q).snap;
+    if (startSnap) {
+        a = startSnap->p;
+    }
+    q.p = b;
+    q.from = startSnap ? *startSnap : SnapPoint{a};
+    auto endSnap = findSnap(layer, q).snap;
+    if (endSnap) {
+        b = endSnap->p;
+    }
+    if (!startSnap && !endSnap) {
+        return;
+    }
+    line.setPointVector({Point(a.x, a.y), Point(b.x, b.y)}, nullptr);
+}
+
 void StrokeHandler::strokeRecognizerDetected(std::unique_ptr<Stroke> recognized, Layer* layer) {
     recognized->setWidth(stroke->hasPressure() ? stroke->getAvgPressure() : stroke->getWidth());
 
@@ -236,6 +270,11 @@ void StrokeHandler::strokeRecognizerDetected(std::unique_ptr<Stroke> recognized,
                             (belowRightSnapped.y - topLeftSnapped.y) / snappedBounds.height :
                             1;
         recognized->scale(topLeftSnapped.x, topLeftSnapped.y, fx, fy, 0, false);
+    }
+
+    const auto& snap = xoj::snapping::EndpointSnapSettings::instance();
+    if (snap.enabled && snap.recognizedLines && recognized->getPointCount() == 2) {
+        snapRecognizedLine(*recognized, *layer);
     }
 
     UndoRedoHandler* undo = control->getUndoRedoHandler();

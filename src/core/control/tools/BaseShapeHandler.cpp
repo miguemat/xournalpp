@@ -42,6 +42,9 @@ void BaseShapeHandler::updateShape(bool isAltDown, bool isShiftDown, bool isCont
     Range repaintRange = rg.unite(lastSnappingRange);
     lastSnappingRange = rg;
     repaintRange.addPadding(0.5 * this->stroke->getWidth());
+    Range newMarkerRange = computeMarkerRange();
+    repaintRange = repaintRange.unite(newMarkerRange).unite(markerRange);
+    markerRange = newMarkerRange;
     viewPool->dispatch(xoj::view::ShapeToolView::FLAG_DIRTY_REGION, repaintRange);
 }
 
@@ -49,6 +52,8 @@ void BaseShapeHandler::cancelStroke() {
     this->shape.clear();
     Range repaintRange = this->lastSnappingRange;
     repaintRange.addPadding(0.5 * this->stroke->getWidth());
+    repaintRange = repaintRange.unite(markerRange);
+    clearSnapMarkers();
     this->viewPool->dispatchAndClear(xoj::view::ShapeToolView::FINALIZATION_REQUEST, repaintRange);
     this->lastSnappingRange = Range();
 }
@@ -82,10 +87,11 @@ auto BaseShapeHandler::onMotionNotifyEvent(const PositionInputData& pos, double 
     if (!validMotion(newPoint, this->currPoint)) {
         return true;
     }
-    this->currPointOnStroke = false;
-    if (auto onStroke = snapToStrokes(newPoint, zoom, pos.isAltDown())) {
-        newPoint = *onStroke;
-        this->currPointOnStroke = true;
+    this->lastZoom = zoom;
+    this->snapInfo = snapToStrokes(newPoint, zoom, pos.isAltDown(), true);
+    this->currPointOnStroke = this->snapInfo.snap.has_value();
+    if (this->currPointOnStroke) {
+        newPoint = this->snapInfo.snap->p;
     }
     this->currPoint = newPoint;
 
@@ -96,16 +102,62 @@ auto BaseShapeHandler::onMotionNotifyEvent(const PositionInputData& pos, double 
 
 void BaseShapeHandler::onSequenceCancelEvent() { this->cancelStroke(); }
 
-auto BaseShapeHandler::snapToStrokes(const Point& p, double zoom, bool alt) const -> std::optional<Point> {
+auto BaseShapeHandler::snapToStrokes(const Point& p, double zoom, bool alt, bool asEnd) const
+        -> xoj::snapping::SnapResult {
     const auto& s = xoj::snapping::EndpointSnapSettings::instance();
     if (alt || !s.enabled || zoom <= 0) {
-        return std::nullopt;
+        return {};
     }
     Layer* layer = page->getSelectedLayer();
     if (!layer) {
-        return std::nullopt;
+        return {};
     }
-    return xoj::snapping::findSnapPoint(*layer, p, s.radiusPx / zoom, s.snapToLines);
+    xoj::snapping::SnapQuery q;
+    q.p = p;
+    q.radius = s.radiusPx / zoom;
+    q.midpointsAndCenters = s.midpointsAndCenters;
+    q.snapToLines = s.snapToLines;
+    q.tangents = s.tangents;
+    if (asEnd && lineLike) {
+        q.from = startSnap ? *startSnap : xoj::snapping::SnapPoint{startPoint};
+    }
+    q.showRadius = s.showMarkers ? 4 * q.radius : 0;
+    return xoj::snapping::findSnap(*layer, q);
+}
+
+void BaseShapeHandler::clearSnapMarkers() {
+    snapInfo = {};
+    startSnap.reset();
+    markerRange = Range();
+}
+
+auto BaseShapeHandler::computeMarkerRange() const -> Range {
+    Range rg;
+    if (!xoj::snapping::EndpointSnapSettings::instance().showMarkers) {
+        return rg;
+    }
+    for (const auto& n: snapInfo.nearby) {
+        rg.addPoint(n.p.x, n.p.y);
+    }
+    if (startSnap) {
+        rg.addPoint(startSnap->p.x, startSnap->p.y);
+    }
+    const double px = 1.0 / std::max(lastZoom, 1e-3);
+    if (const auto& sn = snapInfo.snap) {
+        rg.addPoint(sn->p.x, sn->p.y);
+        // the name of the point, to the right and below
+        rg.addPoint(sn->p.x + 140 * px, sn->p.y + 30 * px);
+        if (sn->kind == xoj::snapping::SnapKind::TangentLine || sn->kind == xoj::snapping::SnapKind::Extension ||
+            sn->kind == xoj::snapping::SnapKind::Perpendicular) {
+            // the guide line goes a bit beyond the point
+            rg.addPoint(startPoint.x, startPoint.y);
+            rg.addPoint(sn->p.x + sn->dir.x * 60 * px, sn->p.y + sn->dir.y * 60 * px);
+            rg.addPoint(sn->p.x - sn->dir.x * 60 * px, sn->p.y - sn->dir.y * 60 * px);
+            rg.addPoint(startPoint.x - sn->dir.x * 60 * px, startPoint.y - sn->dir.y * 60 * px);
+        }
+    }
+    rg.addPadding(12 * px);
+    return rg;
 }
 
 auto BaseShapeHandler::snapEndPoint(bool alt, bool withRotation) const -> Point {
@@ -133,6 +185,9 @@ void BaseShapeHandler::onButtonReleaseEvent(const PositionInputData& pos, double
 
     Range repaintRange = lastSnappingRange;
     repaintRange.addPadding(0.5 * this->stroke->getWidth());
+    repaintRange = repaintRange.unite(markerRange);  // erase the snapping markers
+    // The view is blitted to the page buffer on finalization: it must not draw the markers then
+    clearSnapMarkers();
     this->viewPool->dispatchAndClear(xoj::view::ShapeToolView::FINALIZATION_REQUEST, repaintRange);
 
     undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, stroke.get()));
@@ -152,8 +207,11 @@ void BaseShapeHandler::onButtonPressEvent(const PositionInputData& pos, double z
     this->buttonDownPoint.x = pos.x / zoom;
     this->buttonDownPoint.y = pos.y / zoom;
 
-    if (auto onStroke = snapToStrokes(this->buttonDownPoint, zoom, pos.isAltDown())) {
-        this->startPoint = *onStroke;
+    this->lastZoom = zoom;
+    this->snapInfo = snapToStrokes(this->buttonDownPoint, zoom, pos.isAltDown(), false);
+    this->startSnap = this->snapInfo.snap;
+    if (this->startSnap) {
+        this->startPoint = this->startSnap->p;
     } else {
         this->startPoint = snappingHandler.snapToGrid(this->buttonDownPoint, pos.isAltDown());
     }

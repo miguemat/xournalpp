@@ -5226,3 +5226,87 @@ msgstr "Al empezar a escribir en otra línea"
 #: aula-ciencias
 msgid "Only when I press Ctrl+Shift+K"
 msgstr "Solo al pulsar Ctrl+Mayús+K"
+
+#: aula-ciencias
+msgid "End"
+msgstr "Extremo"
+
+#: aula-ciencias
+msgid "Midpoint"
+msgstr "Punto medio"
+
+#: aula-ciencias
+msgid "Center"
+msgstr "Centro"
+
+#: aula-ciencias
+msgid "Tangent"
+msgstr "Tangente"
+
+#: aula-ciencias
+msgid "Extension"
+msgstr "Prolongación"
+
+#: aula-ciencias
+msgid "Perpendicular"
+msgstr "Perpendicular"
+
+#: aula-ciencias
+msgid "On the line"
+msgstr "Sobre la línea"
+
+#: aula-ciencias
+msgid "Magnet options"
+msgstr "Opciones del imán"
+
+#: aula-ciencias
+msgid "Magnet Options…"
+msgstr "Opciones del imán…"
+
+#: aula-ciencias
+msgid "With the line, arrow, rectangle and coordinate system tools, the start and the end of the shape are attracted to the ends and corners of the strokes nearby. Hold Alt to draw without the magnet."
+msgstr "Con las herramientas de línea, flecha, rectángulo y ejes de coordenadas, el inicio y el final de la figura se pegan a los extremos y esquinas de los trazos cercanos. Mantén Alt para dibujar sin imán."
+
+#: aula-ciencias
+msgid "Midpoints and centers"
+msgstr "Puntos medios y centros"
+
+#: aula-ciencias
+msgid "Middle of straight segments, center of circles, ellipses and rectangles."
+msgstr "Mitad de los segmentos rectos y centro de circunferencias, elipses y rectángulos."
+
+#: aula-ciencias
+msgid "Tangents and perpendiculars"
+msgstr "Tangentes y perpendiculares"
+
+#: aula-ciencias
+msgid "For lines and arrows: the point where the line touches a curve, and, from a point on a stroke, its tangent, its extension and its perpendicular."
+msgstr "Para líneas y flechas: el punto donde la recta toca una curva y, si empiezas sobre un trazo, su tangente, su prolongación y su perpendicular."
+
+#: aula-ciencias
+msgid "Anywhere on a stroke"
+msgstr "En cualquier punto de un trazo"
+
+#: aula-ciencias
+msgid "When no notable point is near, attract to the stroke itself."
+msgstr "Si no hay ningún punto notable cerca, pegarse al propio trazo."
+
+#: aula-ciencias
+msgid "Show the points"
+msgstr "Mostrar los puntos"
+
+#: aula-ciencias
+msgid "Mark the notable points near the pen while drawing, and name the one in use."
+msgstr "Marca los puntos notables cerca del lápiz mientras dibujas y nombra el que se usa."
+
+#: aula-ciencias
+msgid "Also for freehand lines"
+msgstr "También para rectas a mano alzada"
+
+#: aula-ciencias
+msgid "With the shape recognizer, the ends of a recognized straight line are attracted too."
+msgstr "Con el reconocedor de formas, también se pegan los extremos de una recta reconocida."
+
+#: aula-ciencias
+msgid "Attraction distance (screen pixels)"
+msgstr "Distancia de atracción (píxeles de pantalla)"

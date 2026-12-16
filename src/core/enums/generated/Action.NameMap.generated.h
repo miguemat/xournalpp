@@ -126,4 +126,5 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "ocr-live-settings",
         "ocr-live-convert",
         "hand-cursor-settings",
-        "endpoint-snapping"};
+        "endpoint-snapping",
+        "endpoint-snapping-settings"};

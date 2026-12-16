@@ -6,6 +6,7 @@
 #include "util/raii/CairoWrappers.h"
 #include "view/Repaintable.h"
 #include "view/StrokeViewHelper.h"
+#include "view/overlays/SnapMarkers.h"
 
 using namespace xoj::view;
 
@@ -31,6 +32,10 @@ void ShapeToolView::draw(cairo_t* cr) const {
     StrokeViewHelper::pathToCairo(effCr, pts);
 
     this->commitDrawing(cr);
+
+    if (xoj::snapping::EndpointSnapSettings::instance().showMarkers) {
+        drawSnapMarkers(cr, toolHandler->getSnapInfo(), toolHandler->getStartSnap(), toolHandler->getStartPoint());
+    }
 }
 
 bool ShapeToolView::isViewOf(const OverlayBase* overlay) const { return overlay == this->toolHandler; }

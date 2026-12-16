@@ -92,6 +92,11 @@ protected:
     Point buttonDownPoint;  // used for tapSelect and filtering - never snapped to grid.
     SnapToGridInputHandler snappingHandler;
 
+    /// Zoom of the last button release (for the snapping radius of recognized lines)
+    double lastZoom = 1;
+    /// Attract the ends of a straight line made by the shape recognizer to the strokes of the layer ("magnet")
+    void snapRecognizedLine(Stroke& line, const Layer& layer) const;
+
     bool hasPressure;
 
 private:

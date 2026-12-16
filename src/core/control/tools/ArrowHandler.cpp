@@ -12,7 +12,9 @@
 #include "util/Range.h"                            // for Range
 
 ArrowHandler::ArrowHandler(Control* control, const PageRef& page, bool doubleEnded):
-        BaseShapeHandler(control, page), doubleEnded(doubleEnded) {}
+        BaseShapeHandler(control, page), doubleEnded(doubleEnded) {
+    this->lineLike = true;
+}
 
 ArrowHandler::~ArrowHandler() = default;
 

@@ -159,6 +159,10 @@
      <attribute name="label" translatable="yes">Snap to Line Ends (magnet)</attribute>
      <attribute name="action">win.endpoint-snapping</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Magnet Options…</attribute>
+     <attribute name="action">win.endpoint-snapping-settings</attribute>
+    </item>
    </section>
    <section>
     <item>
