@@ -114,7 +114,15 @@ OcrLiveDialog::OcrLiveDialog(GladeSearchpath*, OcrLiveController* controller): c
     gtk_widget_set_margin_top(header, 8);
     gtk_grid_attach(GTK_GRID(grid), header, 0, row++, 2, 1);
 
-    delaySpin = GTK_SPIN_BUTTON(gtk_spin_button_new_with_range(200, 5000, 100));
+    modeCombo = GTK_COMBO_BOX_TEXT(gtk_combo_box_text_new());
+    gtk_combo_box_text_append(modeCombo, "pause", _("After a pause"));
+    gtk_combo_box_text_append(modeCombo, "line", _("When I start writing on another line"));
+    gtk_combo_box_text_append(modeCombo, "manual", _("Only when I press Ctrl+Shift+K"));
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(modeCombo), s.mode.c_str());
+    gtk_grid_attach(GTK_GRID(grid), makeLabel(_("Convert each line")), 0, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), GTK_WIDGET(modeCombo), 1, row++, 1, 1);
+
+    delaySpin = GTK_SPIN_BUTTON(gtk_spin_button_new_with_range(300, 6000, 100));
     gtk_spin_button_set_value(delaySpin, s.delayMs);
     gtk_grid_attach(GTK_GRID(grid), makeLabel(_("Pause before converting (ms)")), 0, row, 1, 1);
     gtk_grid_attach(GTK_GRID(grid), GTK_WIDGET(delaySpin), 1, row++, 1, 1);
@@ -180,6 +188,7 @@ OcrLiveDialog::OcrLiveDialog(GladeSearchpath*, OcrLiveController* controller): c
 
     auto onChange = +[](GtkWidget*, OcrLiveDialog* self) { self->updateSensitivity(); };
     g_signal_connect(engineCombo, "changed", G_CALLBACK(onChange), this);
+    g_signal_connect(modeCombo, "changed", G_CALLBACK(onChange), this);
     g_signal_connect(penColorCheck, "toggled", G_CALLBACK(onChange), this);
     updateSensitivity();
 
@@ -192,6 +201,8 @@ void OcrLiveDialog::updateSensitivity() {
     gtk_widget_set_sensitive(GTK_WIDGET(commandEntry), command);
     gtk_widget_set_sensitive(GTK_WIDGET(persistentCheck), command);
     gtk_widget_set_sensitive(GTK_WIDGET(colorButton), !gtk_check_button_get_active(penColorCheck));
+    const gchar* mode = gtk_combo_box_get_active_id(GTK_COMBO_BOX(modeCombo));
+    gtk_widget_set_sensitive(GTK_WIDGET(delaySpin), !mode || std::string(mode) == "pause");
 }
 
 void OcrLiveDialog::apply() {
@@ -227,6 +238,9 @@ void OcrLiveDialog::apply() {
     gtk_color_chooser_get_rgba(colorButton, &rgba);
     s.fixedColor = fromRgba(rgba);
 
+    if (const gchar* mode = gtk_combo_box_get_active_id(GTK_COMBO_BOX(modeCombo))) {
+        s.mode = mode;
+    }
     s.delayMs = static_cast<unsigned int>(gtk_spin_button_get_value_as_int(delaySpin));
     s.maxLineHeight = gtk_spin_button_get_value(maxHeightSpin);
 

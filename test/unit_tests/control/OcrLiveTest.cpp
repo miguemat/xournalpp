@@ -74,6 +74,34 @@ TEST(OcrLive, continuesLine) {
     EXPECT_FALSE(OcrLiveController::continuesLine(line, Rect(500, 100, 40, 30)));
 }
 
+TEST(OcrLive, smallFirstStrokesKeepTheLine) {
+    // Reproduces a real case: the first strokes of a word are small pieces (a dot, an accent, a piece of a letter).
+    // The tolerance must not shrink to their size, otherwise every following stroke starts a new "line" and each
+    // stroke is converted alone.
+    const std::vector<Rect> strokes = {
+            Rect(100, 110, 3, 3),     // a piece of the "o"
+            Rect(104, 104, 9, 12),    // rest of the "o"
+            Rect(118, 88, 3, 28),     // "l"
+            Rect(126, 102, 12, 14),   // "a"
+            Rect(132, 98, 2, 2),      // a stray dot
+            Rect(142, 104, 10, 12),   // next letter
+    };
+    Rect line = strokes[0];
+    for (size_t i = 1; i < strokes.size(); ++i) {
+        EXPECT_TRUE(OcrLiveController::continuesLine(line, strokes[i])) << "stroke " << i;
+        line.unite(strokes[i]);
+    }
+    // The next line, 40 points below, is still a new line
+    EXPECT_FALSE(OcrLiveController::continuesLine(line, Rect(100, 160, 30, 20)));
+}
+
+TEST(OcrLive, convertibleGroups) {
+    EXPECT_TRUE(OcrLiveController::isConvertible(Rect(0, 0, 80, 20), 90));
+    EXPECT_FALSE(OcrLiveController::isConvertible(Rect(0, 0, 3, 3), 90));     // a lone dot
+    EXPECT_FALSE(OcrLiveController::isConvertible(Rect(0, 0, 200, 150), 90));  // a drawing
+    EXPECT_TRUE(OcrLiveController::isConvertible(Rect(0, 0, 2, 25), 90));     // an "l" or a "1"
+}
+
 TEST(OcrLive, automaticFontSize) {
     EXPECT_DOUBLE_EQ(OcrLiveController::automaticFontSize(20), 18);
     EXPECT_DOUBLE_EQ(OcrLiveController::automaticFontSize(1), 8);       // lower bound
@@ -94,7 +122,8 @@ TEST(OcrLive, settingsRoundTrip) {
     s.fontSize = 16;
     s.usePenColor = false;
     s.fixedColor = 0x123456;
-    s.delayMs = 1500;
+    s.mode = "manual";
+    s.delayMs = 2500;
     s.maxLineHeight = 70;
     s.save(file);
 
@@ -108,8 +137,14 @@ TEST(OcrLive, settingsRoundTrip) {
     EXPECT_DOUBLE_EQ(loaded.fontSize, 16);
     EXPECT_FALSE(loaded.usePenColor);
     EXPECT_EQ(loaded.fixedColor, 0x123456U);
-    EXPECT_EQ(loaded.delayMs, 1500U);
+    EXPECT_EQ(loaded.mode, "manual");
+    EXPECT_EQ(loaded.delayMs, 2500U);
     EXPECT_DOUBLE_EQ(loaded.maxLineHeight, 70);
+
+    OcrLiveSettings defaults;
+    defaults.load(fs::path(dir) / "missing.ini");
+    EXPECT_EQ(defaults.mode, "pause");
+    EXPECT_EQ(defaults.delayMs, 1500U);
 
     fs::remove_all(dir);
     g_free(dir);

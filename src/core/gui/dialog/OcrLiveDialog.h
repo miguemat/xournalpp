@@ -44,6 +44,7 @@ private:
     GtkCheckButton* autoSizeCheck;
     GtkCheckButton* penColorCheck;
     GtkColorChooser* colorButton;
+    GtkComboBoxText* modeCombo;
     GtkSpinButton* delaySpin;
     GtkSpinButton* maxHeightSpin;
 };

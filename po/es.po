@@ -5206,3 +5206,23 @@ msgstr "Mano con resaltador para el resaltador"
 #: aula-ciencias (cursor de mano)
 msgid "Hand with an eraser for the eraser"
 msgstr "Mano con borrador para el borrador"
+
+#: aula-ciencias
+msgid "Snap to Line Ends (magnet)"
+msgstr "Imán de puntos (unir extremos de líneas)"
+
+#: aula-ciencias
+msgid "Convert each line"
+msgstr "Convertir cada línea"
+
+#: aula-ciencias
+msgid "After a pause"
+msgstr "Tras una pausa"
+
+#: aula-ciencias
+msgid "When I start writing on another line"
+msgstr "Al empezar a escribir en otra línea"
+
+#: aula-ciencias
+msgid "Only when I press Ctrl+Shift+K"
+msgstr "Solo al pulsar Ctrl+Mayús+K"

@@ -11,6 +11,8 @@
 
 #pragma once
 
+#include <optional>  // for optional
+
 #include <memory>  // for shared_ptr
 #include <utility>  // for pair
 #include <vector>   // for vector
@@ -107,6 +109,19 @@ protected:
     bool modShift = false;
     bool modControl = false;
     SnapToGridInputHandler snappingHandler;
+
+    /**
+     * Endpoint snapping ("magnet"): the point of an existing stroke that p is attracted to, if any.
+     * Holding Alt turns it off.
+     */
+    std::optional<Point> snapToStrokes(const Point& p, double zoom, bool alt) const;
+    /**
+     * The end point of the shape: currPoint attracted to an existing stroke if it is near one, otherwise snapped
+     * to the grid (and to the rotation if withRotation).
+     */
+    Point snapEndPoint(bool alt, bool withRotation) const;
+    /// Whether currPoint was attracted to an existing stroke
+    bool currPointOnStroke = false;
 
     Point currPoint;
     Point buttonDownPoint;  // used for tapSelect and filtering - never snapped to grid.

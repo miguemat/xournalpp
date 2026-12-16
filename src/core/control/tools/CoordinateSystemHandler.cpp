@@ -28,7 +28,7 @@ auto CoordinateSystemHandler::createShape(bool isAltDown, bool isShiftDown, bool
     /**
      * Snap point to grid (if enabled)
      */
-    Point c = snappingHandler.snapToGrid(this->currPoint, isAltDown);
+    Point c = snapEndPoint(isAltDown, false);
 
     double width = c.x - this->startPoint.x;
     double height = c.y - this->startPoint.y;

@@ -66,6 +66,10 @@ void OcrLiveSettings::load(const fs::path& file) {
     command = readString(kf, "command", command);
     commandPersistent = readBool(kf, "commandPersistent", commandPersistent);
     language = readString(kf, "language", language);
+    mode = readString(kf, "mode", mode);
+    if (mode != "pause" && mode != "line" && mode != "manual") {
+        mode = "pause";
+    }
     fontName = readString(kf, "fontName", fontName);
     fontSize = std::clamp(readDouble(kf, "fontSize", fontSize), 0.0, 400.0);
     usePenColor = readBool(kf, "usePenColor", usePenColor);
@@ -82,6 +86,7 @@ void OcrLiveSettings::save(const fs::path& file) const {
     g_key_file_set_string(kf, GROUP, "command", command.c_str());
     g_key_file_set_boolean(kf, GROUP, "commandPersistent", commandPersistent);
     g_key_file_set_string(kf, GROUP, "language", language.c_str());
+    g_key_file_set_string(kf, GROUP, "mode", mode.c_str());
     g_key_file_set_string(kf, GROUP, "fontName", fontName.c_str());
     g_key_file_set_double(kf, GROUP, "fontSize", fontSize);
     g_key_file_set_boolean(kf, GROUP, "usePenColor", usePenColor);

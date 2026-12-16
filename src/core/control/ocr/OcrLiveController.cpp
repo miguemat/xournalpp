@@ -52,6 +52,7 @@ void OcrLiveController::setEnabled(bool enable) {
         // Keep the handwriting of the line that was not converted yet
         cancelTimer();
         pending.reset();
+        waiting.clear();
         recognizer.reset();
     } else {
         ensureRecognizer();
@@ -97,7 +98,7 @@ void OcrLiveController::reportError(const std::string& message) {
 
 auto OcrLiveController::continuesLine(const xoj::util::Rectangle<double>& line,
                                       const xoj::util::Rectangle<double>& stroke) -> bool {
-    const double lineHeight = std::max(line.height, 1.0);
+    const double lineHeight = std::max(line.height, MIN_LINE_HEIGHT);
     const double strokeCenter = stroke.y + stroke.height / 2;
 
     // Vertically: the center of the stroke lies in the line, with some tolerance for accents, dots and descenders
@@ -110,6 +111,13 @@ auto OcrLiveController::continuesLine(const xoj::util::Rectangle<double>& line,
             stroke.x <= line.x + line.width + maxGap && stroke.x + stroke.width >= line.x - lineHeight;
 
     return verticalMatch && horizontalMatch;
+}
+
+auto OcrLiveController::isConvertible(const xoj::util::Rectangle<double>& bounds, double maxLineHeight) -> bool {
+    if (bounds.height > maxLineHeight) {
+        return false;  // too tall for a line of text: most likely a drawing
+    }
+    return bounds.width >= MIN_GROUP_SIZE || bounds.height >= MIN_GROUP_SIZE;
 }
 
 auto OcrLiveController::automaticFontSize(double handwritingHeight) -> double {
@@ -151,7 +159,14 @@ void OcrLiveController::onStrokeFinished(const PageRef& page, Layer* layer, Stro
 
     const auto box = stroke->getBoundingBox();
     if (pending && (pending->page != page || pending->layer != layer || !continuesLine(pending->bounds, box))) {
-        flush();
+        // The user started another line
+        Line finished = std::move(*pending);
+        pending.reset();
+        if (settings.mode == "manual") {
+            waiting.push_back(std::move(finished));
+        } else {
+            convertLine(std::move(finished));
+        }
     }
 
     if (!pending) {
@@ -166,6 +181,9 @@ void OcrLiveController::onStrokeFinished(const PageRef& page, Layer* layer, Stro
 
 void OcrLiveController::scheduleFlush() {
     cancelTimer();
+    if (settings.mode != "pause") {
+        return;  // converted when another line starts, or on demand
+    }
     timeoutId = g_timeout_add(settings.delayMs, +[](gpointer data) -> gboolean {
         auto* self = static_cast<OcrLiveController*>(data);
         self->timeoutId = 0;
@@ -183,14 +201,20 @@ void OcrLiveController::cancelTimer() {
 
 void OcrLiveController::flush() {
     cancelTimer();
-    if (!pending) {
-        return;
+    auto lines = std::move(waiting);
+    waiting.clear();
+    if (pending) {
+        lines.push_back(std::move(*pending));
+        pending.reset();
     }
-    Line line = std::move(*pending);
-    pending.reset();
+    for (auto& line: lines) {
+        convertLine(std::move(line));
+    }
+}
 
-    if (line.bounds.height > settings.maxLineHeight) {
-        // Too tall for a line of text: most likely a drawing, keep it as it is
+void OcrLiveController::convertLine(Line line) {
+    if (!isConvertible(line.bounds, settings.maxLineHeight)) {
+        // A drawing (too tall) or a lone dot: keep it as it is
         return;
     }
     if (!isStillValid(line) || !ensureRecognizer()) {

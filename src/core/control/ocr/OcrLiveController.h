@@ -53,7 +53,7 @@ public:
     /// Called for every finished stroke (see Control::fireStrokeFinished)
     void onStrokeFinished(const PageRef& page, Layer* layer, Stroke* stroke);
 
-    /// Convert the pending line now, without waiting for the pause
+    /// Convert the pending lines now, without waiting for the pause
     void flush();
 
     /// A line of handwriting waiting for recognition
@@ -67,9 +67,20 @@ public:
         Color color{0xff000000U};
     };
 
+    /**
+     * Smallest line height used to decide whether a stroke continues a line. Without it, a line that starts with a
+     * small stroke (a dot, an accent, a piece of a letter) has a tiny tolerance and every following stroke would
+     * start a new line, so that each stroke would be converted alone.
+     */
+    static constexpr double MIN_LINE_HEIGHT = 20;
+    /// Groups smaller than this (in both directions, in points) are not converted: a lone dot is not text
+    static constexpr double MIN_GROUP_SIZE = 6;
+
     /// Whether a stroke with the given bounds continues the line (exposed for unit tests)
     static auto continuesLine(const xoj::util::Rectangle<double>& line, const xoj::util::Rectangle<double>& stroke)
             -> bool;
+    /// Whether a group of strokes is big enough to be converted (exposed for unit tests)
+    static auto isConvertible(const xoj::util::Rectangle<double>& bounds, double maxLineHeight) -> bool;
     /// Font size used in automatic mode for handwriting of the given height (exposed for unit tests)
     static auto automaticFontSize(double handwritingHeight) -> double;
 
@@ -86,6 +97,8 @@ private:
     static auto isStrokeStillThere(const Line& line, size_t i) -> bool;
 
     void scheduleFlush();
+    /// Send one line to the recognizer
+    void convertLine(Line line);
     void cancelTimer();
     auto ensureRecognizer() -> bool;
     void reportError(const std::string& message);
@@ -97,6 +110,8 @@ private:
 
     std::unique_ptr<HandwritingRecognizer> recognizer;
     std::optional<Line> pending;
+    /// Finished lines waiting for the "convert now" action (mode "manual")
+    std::vector<Line> waiting;
     guint timeoutId = 0;
     bool errorShown = false;
 

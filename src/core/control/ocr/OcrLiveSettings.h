@@ -39,8 +39,11 @@ struct OcrLiveSettings {
     /// Text color as 0xRRGGBB, used when usePenColor is false
     uint32_t fixedColor = 0x000000;
 
-    /// Pause after the last stroke before a line is converted, in milliseconds
-    unsigned int delayMs = 1000;
+    /// When a line is converted: "pause" (after a pause), "line" (when writing starts on another line) or
+    /// "manual" (only with the "convert now" action, Ctrl+Shift+K)
+    std::string mode = "pause";
+    /// Pause after the last stroke before a line is converted, in milliseconds (mode "pause")
+    unsigned int delayMs = 1500;
     /// Groups of strokes taller than this (in points) are considered drawings and are never converted
     double maxLineHeight = 90;
 

@@ -22,6 +22,7 @@
 #include "gui/SearchBar.h"
 #include "gui/XournalView.h"
 #include "control/ocr/OcrLiveController.h"
+#include "control/tools/EndpointSnapping.h"  // for EndpointSnapSettings
 #include "gui/dialog/HandCursorDialog.h"
 #include "gui/dialog/OcrLiveDialog.h"
 #include "gui/dialog/RenameLayerDialog.h"
@@ -1163,6 +1164,17 @@ struct ActionProperties<Action::OCR_LIVE_SETTINGS> {
 template <>
 struct ActionProperties<Action::OCR_LIVE_CONVERT> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->getOcrLiveController()->flush(); }
+};
+
+template <>
+struct ActionProperties<Action::ENDPOINT_SNAPPING> {
+    using state_type = bool;
+    static state_type initialState(Control*) { return xoj::snapping::EndpointSnapSettings::instance().enabled; }
+    static void callback(GSimpleAction* ga, GVariant* p, Control*) {
+        g_simple_action_set_state(ga, p);
+        xoj::snapping::EndpointSnapSettings::instance().enabled = g_variant_get_boolean(p);
+        xoj::snapping::EndpointSnapSettings::saveInstance();
+    }
 };
 
 template <>

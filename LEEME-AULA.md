@@ -28,6 +28,8 @@ el tamaño y el color que elijas por defecto.
 
 - fuente y tamaño, o "tamaño automático (según mi letra)";
 - color: el del lápiz o uno fijo;
+- **cuándo convertir cada línea**: *tras una pausa* (1,5 s por defecto), *al empezar a escribir en otra línea*
+  o *solo al pulsar Ctrl+Mayús+K*;
 - pausa antes de convertir y altura máxima de una línea;
 - idioma de la escritura y motor de reconocimiento.
 
@@ -63,6 +65,29 @@ Las coordenadas están en puntos tipográficos (1/72 de pulgada). El programa re
 Así se puede conectar, por ejemplo, el modelo libre de [Xournal++ HTR](https://github.com/PellelNitram/xournalpp_htr).
 
 La configuración se guarda aparte, en `ocrlive.ini` dentro de la carpeta de configuración de Xournal++.
+
+#### Cómo se agrupan los trazos
+
+Los trazos que siguen en la misma línea se juntan y se reconocen juntos. Para decidirlo se usa una altura de línea de
+al menos 20 puntos, aunque la palabra empiece con un punto, una tilde o un trazo corto; así una palabra no se parte
+en letras sueltas. Un punto aislado (menos de 6 puntos de ancho y de alto) no se convierte.
+
+### 4. Imán de puntos (unir líneas sin huecos)
+
+Con las herramientas de **línea recta, flecha, rectángulo y sistema de coordenadas**, si empiezas o terminas cerca de
+otro trazo de la misma capa, el punto se pega a él:
+
+1. primero a los **extremos** de las líneas y a las **esquinas** de las figuras (rectángulos, triángulos, flechas);
+2. si no hay ninguno cerca, a la **línea** misma, por ejemplo para empezar un segmento justo sobre una
+   circunferencia o en medio de otro segmento.
+
+El radio de atracción es de 12 píxeles de pantalla, igual con cualquier zoom. Más lejos no se fuerza nada.
+
+- Se activa o desactiva en *Editar → Imán de puntos (unir extremos de líneas)*, junto a *Acople de giro* y
+  *Acople de retícula*.
+- **Mantén Alt** mientras dibujas para soltar el imán en ese trazo.
+- El imán tiene prioridad sobre la retícula y el giro. Cuando no está pegado, la retícula y el giro funcionan como siempre.
+- Los ajustes se guardan en `endpoint-snapping.ini` (`radiusPx` de 4 a 40, `snapToLines` para la atracción a líneas).
 
 ### 3. Cursor "mano con lápiz"
 
@@ -139,8 +164,10 @@ La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de config
 
 - Código nuevo: `src/core/control/ocr/`, `src/core/gui/dialog/OcrLiveDialog.*`, `resources/ocr/`; el cursor en
   `src/core/gui/handcursor/`, `src/core/gui/dialog/HandCursorDialog.*`, `resources/cursors/` y
-  `src/core/gui/XournalppCursor.cpp`.
+  `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` y
+  `BaseShapeHandler.cpp`.
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
-- Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en
-  `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`. En Linux pasan 151 de 151 con AddressSanitizer y UBSan.
+- Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`,
+  `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`.
+  En Linux pasan 159 de 159 con AddressSanitizer y UBSan.

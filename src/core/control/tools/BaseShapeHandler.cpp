@@ -1,5 +1,7 @@
 #include "BaseShapeHandler.h"
 
+#include "control/tools/EndpointSnapping.h"  // for findSnapPoint
+
 #include <cmath>   // for pow, NAN
 #include <memory>  // for make_unique, __share...
 
@@ -80,6 +82,11 @@ auto BaseShapeHandler::onMotionNotifyEvent(const PositionInputData& pos, double 
     if (!validMotion(newPoint, this->currPoint)) {
         return true;
     }
+    this->currPointOnStroke = false;
+    if (auto onStroke = snapToStrokes(newPoint, zoom, pos.isAltDown())) {
+        newPoint = *onStroke;
+        this->currPointOnStroke = true;
+    }
     this->currPoint = newPoint;
 
     this->updateShape(pos.isAltDown(), pos.isShiftDown(), pos.isControlDown());
@@ -88,6 +95,26 @@ auto BaseShapeHandler::onMotionNotifyEvent(const PositionInputData& pos, double 
 }
 
 void BaseShapeHandler::onSequenceCancelEvent() { this->cancelStroke(); }
+
+auto BaseShapeHandler::snapToStrokes(const Point& p, double zoom, bool alt) const -> std::optional<Point> {
+    const auto& s = xoj::snapping::EndpointSnapSettings::instance();
+    if (alt || !s.enabled || zoom <= 0) {
+        return std::nullopt;
+    }
+    Layer* layer = page->getSelectedLayer();
+    if (!layer) {
+        return std::nullopt;
+    }
+    return xoj::snapping::findSnapPoint(*layer, p, s.radiusPx / zoom, s.snapToLines);
+}
+
+auto BaseShapeHandler::snapEndPoint(bool alt, bool withRotation) const -> Point {
+    if (this->currPointOnStroke) {
+        return this->currPoint;
+    }
+    return withRotation ? snappingHandler.snap(this->currPoint, this->startPoint, alt) :
+                          snappingHandler.snapToGrid(this->currPoint, alt);
+}
 
 void BaseShapeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zoom) {
     control->getCursor()->activateDrawDirCursor(false);  // in case released within  fixate_Dir_Mods_Dist
@@ -125,8 +152,13 @@ void BaseShapeHandler::onButtonPressEvent(const PositionInputData& pos, double z
     this->buttonDownPoint.x = pos.x / zoom;
     this->buttonDownPoint.y = pos.y / zoom;
 
-    this->startPoint = snappingHandler.snapToGrid(this->buttonDownPoint, pos.isAltDown());
+    if (auto onStroke = snapToStrokes(this->buttonDownPoint, zoom, pos.isAltDown())) {
+        this->startPoint = *onStroke;
+    } else {
+        this->startPoint = snappingHandler.snapToGrid(this->buttonDownPoint, pos.isAltDown());
+    }
     this->currPoint = this->startPoint;
+    this->currPointOnStroke = false;
 
     this->stroke = createStroke(this->control);
 }

@@ -155,6 +155,10 @@
      <attribute name="label" translatable="yes">Grid Snapping</attribute>
      <attribute name="action">win.grid-snapping</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Snap to Line Ends (magnet)</attribute>
+     <attribute name="action">win.endpoint-snapping</attribute>
+    </item>
    </section>
    <section>
     <item>

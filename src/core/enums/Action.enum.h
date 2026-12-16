@@ -183,6 +183,7 @@ enum class Action : size_t {
     OCR_LIVE_CONVERT,   ///< Converts the pending line immediately
 
     HAND_CURSOR_SETTINGS,  ///< Opens the dialog of the "hand with pen" cursor
+    ENDPOINT_SNAPPING,     ///< Action whose state is whether lines and shapes snap to the ends of strokes
 
     // Keep this last value
     ENUMERATOR_COUNT
