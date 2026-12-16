@@ -146,6 +146,10 @@ auto buildGraph(const GraphSpec& spec, std::string& error) -> std::optional<Grap
     d.width = std::max(spec.widthCm, 2.0) * CM;
     d.height = std::max(spec.heightCm, 2.0) * CM;
     const double W = d.width, H = d.height;
+    d.xMin = spec.xMin;
+    d.xMax = spec.xMax;
+    d.yMin = yMin;
+    d.yMax = yMax;
     auto px = [&](double x) { return (x - spec.xMin) / (spec.xMax - spec.xMin) * W; };
     auto py = [&](double y) { return H - (y - yMin) / (yMax - yMin) * H; };
 
@@ -188,68 +192,16 @@ auto buildGraph(const GraphSpec& spec, std::string& error) -> std::optional<Grap
     }
 
     // Curves, cut where the function is undefined, jumps (tan, 1/x) or leaves the window
-    const double margin = 0.02 * H;
     for (size_t k = 0; k < exprs.size(); ++k) {
-        const Color color = curveColor(k);
-        std::vector<Point> cur;
-        auto flush = [&] {
-            if (cur.size() >= 2) {
-                d.lines.push_back({cur, color, 1.6});
-            }
-            cur.clear();
-        };
-        const double lo = -margin, hi = H + margin;
-        std::optional<Point> prev;  // previous finite sample, in graph coordinates
+        std::vector<Point> samples;
+        samples.reserve(SAMPLES + 1);
         for (int i = 0; i <= SAMPLES; ++i) {
             const double y = values[k][static_cast<size_t>(i)];
-            if (!std::isfinite(y)) {
-                flush();
-                prev.reset();
-                continue;
-            }
-            const Point P(px(spec.xMin + i * dx), py(y));
-            if (!prev) {
-                if (P.y >= lo && P.y <= hi) {
-                    cur.push_back(P);
-                }
-                prev = P;
-                continue;
-            }
-            const Point A0 = *prev;
-            prev = P;
-            // An asymptote (tan, 1/x): a jump from one side of the window to the other
-            if ((A0.y < lo && P.y > hi) || (A0.y > hi && P.y < lo)) {
-                flush();
-                continue;
-            }
-            // Keep the part of the segment inside the window
-            const double dyv = P.y - A0.y;
-            double tmin = 0, tmax = 1;
-            if (std::abs(dyv) < 1e-12) {
-                if (A0.y < lo || A0.y > hi) {
-                    flush();
-                    continue;
-                }
-            } else {
-                const double ta = (lo - A0.y) / dyv;
-                const double tb = (hi - A0.y) / dyv;
-                tmin = std::max(0.0, std::min(ta, tb));
-                tmax = std::min(1.0, std::max(ta, tb));
-                if (tmin > tmax) {
-                    flush();
-                    continue;
-                }
-            }
-            auto lerp = [&](double t) { return Point(A0.x + t * (P.x - A0.x), A0.y + t * dyv); };
-            if (cur.empty()) {
-                cur.push_back(lerp(tmin));
-            }
-            cur.push_back(lerp(tmax));
-            if (tmax < 1) {
-                flush();  // the curve leaves the window
-            }
+            samples.emplace_back(px(spec.xMin + i * dx), std::isfinite(y) ? py(y) : NAN);
         }
-        flush();
+        for (auto& piece: clipCurve(samples, H)) {
+            d.lines.push_back({std::move(piece), curveColor(k), 1.6});
+        }
     }
 
     // Axes with arrows
@@ -303,12 +255,76 @@ auto buildGraph(const GraphSpec& spec, std::string& error) -> std::optional<Grap
     return d;
 }
 
+auto clipCurve(const std::vector<Point>& samples, double H) -> std::vector<std::vector<Point>> {
+    std::vector<std::vector<Point>> out;
+    std::vector<Point> cur;
+    auto flush = [&] {
+        if (cur.size() >= 2) {
+            out.push_back(cur);
+        }
+        cur.clear();
+    };
+    const double margin = 0.02 * H;
+    const double lo = -margin, hi = H + margin;
+    std::optional<Point> prev;  // previous defined sample
+    for (const Point& P: samples) {
+        if (!std::isfinite(P.y)) {
+            flush();
+            prev.reset();
+            continue;
+        }
+        if (!prev) {
+            if (P.y >= lo && P.y <= hi) {
+                cur.push_back(P);
+            }
+            prev = P;
+            continue;
+        }
+        const Point A0 = *prev;
+        prev = P;
+        // An asymptote (tan, 1/x): a jump from one side of the window to the other
+        if ((A0.y < lo && P.y > hi) || (A0.y > hi && P.y < lo)) {
+            flush();
+            continue;
+        }
+        // Keep the part of the segment inside the window
+        const double dyv = P.y - A0.y;
+        double tmin = 0, tmax = 1;
+        if (std::abs(dyv) < 1e-12) {
+            if (A0.y < lo || A0.y > hi) {
+                flush();
+                continue;
+            }
+        } else {
+            const double ta = (lo - A0.y) / dyv;
+            const double tb = (hi - A0.y) / dyv;
+            tmin = std::max(0.0, std::min(ta, tb));
+            tmax = std::min(1.0, std::max(ta, tb));
+            if (tmin > tmax) {
+                flush();
+                continue;
+            }
+        }
+        auto lerp = [&](double t) { return Point(A0.x + t * (P.x - A0.x), A0.y + t * dyv); };
+        if (cur.empty()) {
+            cur.push_back(lerp(tmin));
+        }
+        cur.push_back(lerp(tmax));
+        if (tmax < 1) {
+            flush();  // the curve leaves the window
+        }
+    }
+    flush();
+    return out;
+}
+
 auto toElements(const GraphDrawing& drawing, const Point& origin) -> std::vector<ElementPtr> {
     std::vector<ElementPtr> out;
     for (const auto& l: drawing.lines) {
         auto s = std::make_unique<Stroke>();
         s->setColor(l.color);
         s->setWidth(l.width);
+        s->setFill(l.fill);
         for (const auto& p: l.points) {
             s->addPoint(Point(p.x + origin.x, p.y + origin.y));
         }

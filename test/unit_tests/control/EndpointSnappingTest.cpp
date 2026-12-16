@@ -235,6 +235,8 @@ TEST(EndpointSnapping, measurements) {
     EXPECT_NEAR(angleBetweenDeg(Point(1, 0), Point(-1, 1)), 135, 1e-9);
     EXPECT_EQ(formatNumber(2.54), "2.5");
     EXPECT_EQ(formatNumber(-0.01), "0.0");
+    EXPECT_EQ(formatNumber(-0.00001, 4), "0.0000");
+    EXPECT_EQ(formatNumber(-0.5, 1), "-0.5");
 }
 
 TEST(EndpointSnapping, endsKnowTheirDirectionIntoTheStroke) {

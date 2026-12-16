@@ -3,11 +3,11 @@
 #include <sstream>  // for istringstream
 #include <string>   // for string
 
-#include <pango/pangocairo.h>
-
 #include "control/Control.h"               // for Control
 #include "control/aula/Expression.h"       // for parseConstant
 #include "control/aula/InsertElements.h"   // for insertAsSelection
+#include "gui/dialog/aula/CalculusWindow.h"  // for CalculusWindow
+#include "gui/dialog/aula/GraphDrawingView.h"  // for drawGraphDrawing
 #include "util/Color.h"                    // for cairo_set_source_rgbi
 #include "util/gtk4_helper.h"              // for gtk_box_append
 #include "util/i18n.h"                     // for _
@@ -137,6 +137,10 @@ GraphDialog::GraphDialog(GladeSearchpath*, Control* ctrl): ctrl(ctrl), spec(last
     GtkWidget* close = gtk_button_new_with_mnemonic(_("_Close"));
     insertButton = gtk_button_new_with_mnemonic(_("_Insert in the page"));
     gtk_widget_add_css_class(insertButton, "suggested-action");
+    animateButton = gtk_button_new_with_label(_("Animate derivative / integral…"));
+    gtk_widget_set_tooltip_text(animateButton,
+                                _("Tangent line moving along the curve, area under the curve, Riemann sums"));
+    gtk_box_append(GTK_BOX(buttons), animateButton);
     gtk_box_append(GTK_BOX(buttons), close);
     gtk_box_append(GTK_BOX(buttons), insertButton);
     gtk_grid_attach(GTK_GRID(grid), buttons, 0, row++, 4, 1);
@@ -164,6 +168,13 @@ GraphDialog::GraphDialog(GladeSearchpath*, Control* ctrl): ctrl(ctrl), spec(last
 
     g_signal_connect_swapped(close, "clicked", G_CALLBACK(gtk_window_close), window.get());
     g_signal_connect_swapped(insertButton, "clicked", G_CALLBACK(+[](GraphDialog* self) { self->insert(); }), this);
+    g_signal_connect_swapped(animateButton, "clicked", G_CALLBACK(+[](GraphDialog* self) {
+                                 if (self->update()) {
+                                     lastSpec() = self->spec;
+                                 }
+                                 CalculusWindow::show(self->ctrl, self->spec);
+                             }),
+                             this);
 
     update();
     gtk_widget_show_all(outer);
@@ -219,6 +230,7 @@ auto GraphDialog::update() -> bool {
     spec = s;
     gtk_label_set_text(errorLabel, error.c_str());
     gtk_widget_set_sensitive(insertButton, drawing.has_value());
+    gtk_widget_set_sensitive(animateButton, drawing.has_value());
     gtk_widget_queue_draw(preview);
     return drawing.has_value();
 }
@@ -226,44 +238,11 @@ auto GraphDialog::update() -> bool {
 auto GraphDialog::drawPreview(GtkWidget* w, cairo_t* cr, GraphDialog* self) -> gboolean {
     const double aw = gtk_widget_get_allocated_width(w);
     const double ah = gtk_widget_get_allocated_height(w);
-    cairo_set_source_rgb(cr, 1, 1, 1);
-    cairo_paint(cr);
-    if (!self->drawing) {
-        return true;
-    }
-    const auto& d = *self->drawing;
-    // Leave room for the labels around the graph
-    const double margin = 34;
-    const double scale = std::min((aw - 2 * margin) / d.width, (ah - 2 * margin) / d.height);
-    cairo_translate(cr, (aw - d.width * scale) / 2, (ah - d.height * scale) / 2);
-    cairo_scale(cr, scale, scale);
-    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
-    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
-    for (const auto& l: d.lines) {
-        if (l.points.size() < 2) {
-            continue;
-        }
-        Util::cairo_set_source_rgbi(cr, l.color);
-        cairo_set_line_width(cr, l.width);
-        cairo_move_to(cr, l.points[0].x, l.points[0].y);
-        for (size_t i = 1; i < l.points.size(); ++i) {
-            cairo_line_to(cr, l.points[i].x, l.points[i].y);
-        }
-        cairo_stroke(cr);
-    }
-    for (const auto& lb: d.labels) {
-        PangoLayout* layout = pango_cairo_create_layout(cr);
-        PangoFontDescription* desc = pango_font_description_from_string("Sans");
-        pango_font_description_set_absolute_size(desc, lb.size * PANGO_SCALE);
-        pango_layout_set_font_description(layout, desc);
-        pango_font_description_free(desc);
-        pango_layout_set_text(layout, lb.text.c_str(), -1);
-        int tw, th;
-        pango_layout_get_size(layout, &tw, &th);
-        cairo_move_to(cr, lb.pos.x - lb.alignX * tw / PANGO_SCALE, lb.pos.y - lb.alignY * th / PANGO_SCALE);
-        Util::cairo_set_source_rgbi(cr, lb.color);
-        pango_cairo_show_layout(cr, layout);
-        g_object_unref(layout);
+    if (self->drawing) {
+        drawGraphDrawing(cr, *self->drawing, aw, ah);
+    } else {
+        cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_paint(cr);
     }
     return true;
 }

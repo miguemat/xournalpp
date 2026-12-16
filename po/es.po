@@ -5880,3 +5880,119 @@ msgstr "Aula"
 #: aula-ciencias
 msgid "_OK"
 msgstr "_Aceptar"
+
+#: aula-ciencias
+msgid "(slope of the tangent)"
+msgstr "(pendiente de la tangente)"
+
+#: aula-ciencias
+msgid "Tangent:"
+msgstr "Tangente:"
+
+#: aula-ciencias
+msgid "not defined here"
+msgstr "no está definida aquí"
+
+#: aula-ciencias
+msgid "Secant slope"
+msgstr "Pendiente de la secante"
+
+#: aula-ciencias
+msgid "(the limit when h → 0)"
+msgstr "(el límite cuando h → 0)"
+
+#: aula-ciencias
+msgid "from"
+msgstr "desde"
+
+#: aula-ciencias
+msgid "of"
+msgstr "de"
+
+#: aula-ciencias
+msgid "(area above the x axis minus area below it)"
+msgstr "(área sobre el eje x menos área bajo él)"
+
+#: aula-ciencias
+msgid "left"
+msgstr "izquierda"
+
+#: aula-ciencias
+msgid "right"
+msgstr "derecha"
+
+#: aula-ciencias
+msgid "midpoint"
+msgstr "punto medio"
+
+#: aula-ciencias
+msgid "trapezoids"
+msgstr "trapecios"
+
+#: aula-ciencias
+msgid "Sum of the areas"
+msgstr "Suma de las áreas"
+
+#: aula-ciencias
+msgid "Difference"
+msgstr "Diferencia"
+
+#: aula-ciencias
+msgid "Derivative and integral"
+msgstr "Derivada e integral"
+
+#: aula-ciencias
+msgid "Tangent line along the curve"
+msgstr "Recta tangente que recorre la curva"
+
+#: aula-ciencias
+msgid "From the secant to the tangent (h → 0) at x₀ ="
+msgstr "De la secante a la tangente (h → 0) en x₀ ="
+
+#: aula-ciencias
+msgid "Draw the graph of f′(x)"
+msgstr "Dibujar la gráfica de f′(x)"
+
+#: aula-ciencias
+msgid "Derivative"
+msgstr "Derivada"
+
+#: aula-ciencias
+msgid "from a ="
+msgstr "desde a ="
+
+#: aula-ciencias
+msgid "to b ="
+msgstr "hasta b ="
+
+#: aula-ciencias
+msgid "Area under the curve"
+msgstr "Área bajo la curva"
+
+#: aula-ciencias
+msgid "Riemann sums"
+msgstr "Sumas de Riemann"
+
+#: aula-ciencias
+msgid "Integral"
+msgstr "Integral"
+
+#: aula-ciencias
+msgid "Drag to move the point, the area or the number of rectangles"
+msgstr "Arrastra para mover el punto, el área o el número de rectángulos"
+
+#: aula-ciencias
+msgid "Insert this moment in the page"
+msgstr "Insertar este momento en la página"
+
+#: aula-ciencias
+msgid "Animate derivative / integral…"
+msgstr "Animar derivada / integral…"
+
+#: aula-ciencias
+msgid "Tangent line moving along the curve, area under the curve, Riemann sums"
+msgstr "Recta tangente que recorre la curva, área bajo la curva, sumas de Riemann"
+
+#: aula-ciencias
+msgid "Animate Derivative and Integral…"
+msgstr "Animar derivada e integral…"

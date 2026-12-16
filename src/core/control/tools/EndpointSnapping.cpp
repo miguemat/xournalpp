@@ -442,7 +442,8 @@ auto formatNumber(double value, int decimals) -> std::string {
     char buf[64];
     std::snprintf(buf, sizeof(buf), "%.*f", decimals, value);
     std::string s(buf);
-    if (s == "-0" || s == "-0.0" || s == "-0.00") {
+    // No "-0,0000": a negative number that rounds to zero is zero
+    if (!s.empty() && s[0] == '-' && s.find_first_of("123456789") == std::string::npos) {
         s = s.substr(1);
     }
     // Translators: the decimal separator of your language ("." or ",")

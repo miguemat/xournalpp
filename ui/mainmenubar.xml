@@ -910,6 +910,10 @@
      <attribute name="action">win.graph-function</attribute>
     </item>
     <item>
+     <attribute name="label" translatable="yes">Animate Derivative and Integral…</attribute>
+     <attribute name="action">win.calculus-animation</attribute>
+    </item>
+    <item>
      <attribute name="label" translatable="yes">Symbols and Formulas…</attribute>
      <attribute name="action">win.symbols-panel</attribute>
     </item>

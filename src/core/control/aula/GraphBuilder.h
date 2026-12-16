@@ -39,6 +39,7 @@ struct GraphLine {
     std::vector<Point> points;
     Color color;
     double width;
+    int fill = -1;  ///< filled shape: alpha 0 to 255; -1: not filled
 };
 
 struct GraphLabel {
@@ -55,6 +56,12 @@ struct GraphDrawing {
     std::vector<GraphLabel> labels;
     double width = 0;   ///< page units
     double height = 0;
+    /// The ranges actually shown (the automatic y range is resolved)
+    double xMin = 0, xMax = 1, yMin = 0, yMax = 1;
+
+    /// Graph coordinates (page units from the top-left corner) of a point of the plane
+    auto toX(double x) const -> double { return (x - xMin) / (xMax - xMin) * width; }
+    auto toY(double y) const -> double { return height - (y - yMin) / (yMax - yMin) * height; }
 };
 
 /// Colors of the curves, in order
@@ -68,6 +75,12 @@ auto niceStep(double range, int target) -> double;
 
 /// Label of a multiple of π/2: "π/2", "π", "3π/2", "-2π"...
 auto piLabel(int halfTurns) -> std::string;
+
+/**
+ * Cut a sampled curve (graph coordinates; a NaN y means "undefined there") into the pieces that are inside the
+ * window [0, height] (with a small margin): leaves the window at its edges and breaks at asymptotes.
+ */
+auto clipCurve(const std::vector<Point>& samples, double height) -> std::vector<std::vector<Point>>;
 
 /// Strokes and texts of the drawing, with the top-left corner of the graph at `origin`
 auto toElements(const GraphDrawing& drawing, const Point& origin) -> std::vector<ElementPtr>;

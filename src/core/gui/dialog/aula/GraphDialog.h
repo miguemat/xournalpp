@@ -52,6 +52,7 @@ private:
     GtkLabel* errorLabel;
     GtkWidget* preview;
     GtkWidget* insertButton;
+    GtkWidget* animateButton;
 
     GraphSpec spec;
     std::optional<GraphDrawing> drawing;

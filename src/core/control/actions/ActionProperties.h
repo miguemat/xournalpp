@@ -24,6 +24,7 @@
 #include "control/ocr/OcrLiveController.h"
 #include "control/tools/EndpointSnapping.h"  // for EndpointSnapSettings
 #include "gui/dialog/SnapSettingsDialog.h"  // for SnapSettingsDialog
+#include "gui/dialog/aula/CalculusWindow.h"       // for CalculusWindow
 #include "gui/dialog/aula/ClassroomOverlays.h"    // for ClassroomOverlays
 #include "gui/dialog/aula/ClassroomTools.h"       // for showTimer...
 #include "gui/dialog/aula/FigureLibraryWindow.h"  // for FigureLibraryWindow
@@ -1265,6 +1266,17 @@ struct ActionProperties<Action::INK_REPLAY> {
 template <>
 struct ActionProperties<Action::SYMBOLS_PANEL> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) { xoj::aula::showSymbols(ctrl); }
+};
+
+template <>
+struct ActionProperties<Action::CALCULUS_ANIMATION> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        xoj::aula::GraphSpec spec;
+        spec.functions = {"x^3/3 - x"};
+        spec.xMin = -3;
+        spec.xMax = 3;
+        xoj::aula::CalculusWindow::show(ctrl, spec);
+    }
 };
 
 template <>

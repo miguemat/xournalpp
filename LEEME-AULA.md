@@ -179,6 +179,7 @@ negro) y con *Formato de papel*.
 | Herramienta | Para qué |
 |---|---|
 | **Graficar una función…** | Escribe una o varias funciones de x (`2x^2 - 3`, `sen(x)`, `√x`, `1/x`, `|x|`, `2^x`). Elige el rango (admite `2π`), el tamaño en cm, cuadrícula, números, marcas en múltiplos de π y las ecuaciones. Se inserta como trazos y textos editables, seleccionados para moverlos. Las asíntotas (tan, 1/x) se cortan bien. |
+| **Animar derivada e integral…** | También con el botón *Animar derivada / integral…* del graficador. **Derivada:** un punto recorre la curva con su recta tangente, la pendiente f′(x) y la ecuación de la tangente; opcionalmente se va dibujando la gráfica de f′(x) en verde. O bien *de la secante a la tangente*: en x₀, la recta secante se acerca a la tangente cuando h → 0, con Δx y Δy. **Integral:** el área entre la curva y el eje x se llena de a hasta b (azul arriba del eje, roja debajo) con el valor de ∫; o *sumas de Riemann* con 1 a 100 rectángulos (izquierda, derecha, punto medio, trapecios), la suma, la integral y la diferencia. Botón Reproducir, barra para ir a cualquier momento, velocidad, e *Insertar este momento en la página* (queda como trazos y textos editables). |
 | **Símbolos y fórmulas…** | Escribe `H2SO4`, `Fe3+`, `SO4 2-`, `CuSO4*5H2O`, `2H2 + O2 -> 2H2O`, `N2 + 3H2 <=> 2NH3`, `x^2`, `v_0`, `10^-19` y se escribe H₂SO₄, Fe³⁺, SO₄²⁻, CuSO₄·5H₂O, → y ⇌, x², v₀, 10⁻¹⁹, sin LaTeX. Pestañas de símbolos de química, física, matemática, griego y constantes físicas. Va al texto que se está editando o crea un texto nuevo. |
 | **Biblioteca de figuras…** | 44 figuras incluidas (laboratorio, circuitos, mecánica, óptica, química, matemática). Clic para insertar. *Guardar selección…* guarda tus dibujos con nombre y categoría. *Importar…* añade archivos .xopp, SVG, PNG o JPG. Clic derecho: exportar como SVG, abrir para editar, eliminar. Tus figuras están en la carpeta de configuración, `figures/`; cada una es un archivo .xopp normal. |
 | **Guardar la selección como figura…** | Igual que el botón de la biblioteca, desde el menú. |
@@ -222,6 +223,6 @@ Las ventanas del menú Aula flotan sobre la página y al cerrarlas solo se ocult
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
 - Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`, `ExpressionTest.cpp`,
-  `FigureLibraryTest.cpp`, `FormulaTest.cpp`,
+  `FigureLibraryTest.cpp`, `FormulaTest.cpp`, `CalculusTest.cpp`,
   `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`.
-  En Linux pasan 186 de 186 con AddressSanitizer y UBSan.
+  En Linux pasan 190 de 190 con AddressSanitizer y UBSan.

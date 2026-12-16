@@ -196,6 +196,7 @@ enum class Action : size_t {
     MAGNIFIER,                   ///< Action whose state is whether the magnifier is on
     INK_REPLAY,                  ///< Replays the writing of the current page
     SYMBOLS_PANEL,               ///< Opens the symbols and formulas
+    CALCULUS_ANIMATION,          ///< Opens the animations of the derivative and the integral
 
     // Keep this last value
     ENUMERATOR_COUNT
