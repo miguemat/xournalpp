@@ -1,5 +1,7 @@
 #include "StrokeToolView.h"
 
+#include "view/ChalkTexture.h"  // for createChalkMask
+
 #include <functional>
 #include <memory>
 #include <numeric>
@@ -75,7 +77,17 @@ void StrokeToolView::draw(cairo_t* cr) const {
         this->drawDot(this->mask.get(), pts.back());
     }
 
-    this->mask.blitTo(cr);
+    if (this->lineStyle.isChalk()) {
+        // The same grain as the finished stroke, so that nothing changes when the pen is lifted
+        cairo_push_group(cr);
+        this->mask.blitTo(cr);
+        cairo_pop_group_to_source(cr);
+        cairo_pattern_t* grain = createChalkMask();
+        cairo_mask(cr, grain);
+        cairo_pattern_destroy(grain);
+    } else {
+        this->mask.blitTo(cr);
+    }
 }
 
 void StrokeToolView::on(StrokeToolView::AddPointRequest, const Point& p) {

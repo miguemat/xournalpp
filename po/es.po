@@ -6116,3 +6116,7 @@ msgstr "Mezclar como pintura"
 #: aula-ciencias
 msgid "Colors laid on top of each other mix like paint (yellow + cyan = green) instead of covering each other"
 msgstr "Los colores que se superponen se mezclan como pintura (amarillo + cian = verde) en lugar de taparse"
+
+#: aula-ciencias
+msgid "chalk"
+msgstr "tiza"

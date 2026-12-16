@@ -134,3 +134,20 @@ TEST(ColorPalette, testWrongColor) {
         }
     }
 }
+
+// Aula de ciencias: every ready-made palette shipped with the program must load.
+TEST(ColorPalette, testBundledPalettesLoad) {
+    fs::path dir = fs::u8path(std::u8string(PROJECT_SOURCE_DIR) + u8"/palettes");
+    int count = 0;
+    for (auto const& entry: fs::directory_iterator(dir)) {
+        if (entry.path().extension() != ".gpl") {
+            continue;
+        }
+        Palette palette{entry.path()};
+        EXPECT_NO_THROW(palette.load()) << entry.path();
+        EXPECT_GE(palette.size(), 5U) << entry.path();
+        EXPECT_FALSE(palette.getHeader("Name").empty()) << entry.path();
+        count++;
+    }
+    EXPECT_GE(count, 6);
+}

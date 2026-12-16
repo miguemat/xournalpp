@@ -48,3 +48,14 @@ TEST(StrokeStyle, testFormatStyle) {
     custLine.setDashes(std::vector<double>(custPattern, custPattern + 3));
     EXPECT_EQ(StrokeStyle::formatStyle(custLine), "cust: 0.01 -1.00 0.01");
 }
+
+// Aula de ciencias: the chalk line style (saved as style="chalk").
+TEST(StrokeStyle, testChalkStyle) {
+    LineStyle chalk = StrokeStyle::parseStyle("chalk");
+    EXPECT_TRUE(chalk.isChalk());
+    EXPECT_FALSE(chalk.hasDashes());
+    EXPECT_EQ(StrokeStyle::formatStyle(chalk), "chalk");
+    EXPECT_NE(chalk, LineStyle());
+    EXPECT_FALSE(StrokeStyle::parseStyle("dash").isChalk());
+    EXPECT_FALSE(LineStyle().isChalk());
+}

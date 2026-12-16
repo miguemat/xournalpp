@@ -368,7 +368,8 @@ void ToolMenuHandler::initToolItems() {
             std::vector<StylePopoverFactory::Entry>{{_("standard"), iconName("line-style-plain"), "plain"},
                                                     {_("dashed"), iconName("line-style-dash"), "dash"},
                                                     {_("dash-/ dotted"), iconName("line-style-dash-dot"), "dashdot"},
-                                                    {_("dotted"), iconName("line-style-dot"), "dot"}});
+                                                    {_("dotted"), iconName("line-style-dot"), "dot"},
+                                                    {_("chalk"), iconName("line-style-chalk"), "chalk"}});
     emplaceCustomItemWithTargetAndMenu("PEN", Cat::TOOLS, Action::SELECT_TOOL, TOOL_PEN, "tool-pencil", _("Pen"),
                                        this->penLineStylePopover.get());
 
@@ -389,6 +390,8 @@ void ToolMenuHandler::initToolItems() {
                                 "line-style-dash-dot-with-pen", _("dash-/ dotted"));
     emplaceCustomItemWithTarget("DOTTED", Cat::TOOLS, Action::TOOL_PEN_LINE_STYLE, "dot", "line-style-dot-with-pen",
                                 _("dotted"));
+    emplaceCustomItemWithTarget("CHALK", Cat::TOOLS, Action::TOOL_PEN_LINE_STYLE, "chalk", "line-style-chalk-with-pen",
+                                _("chalk"));
 
 
     emplaceCustomItemWithTarget("HIGHLIGHTER", Cat::TOOLS, Action::SELECT_TOOL, TOOL_HIGHLIGHTER, "tool-highlighter",

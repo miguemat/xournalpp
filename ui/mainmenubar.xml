@@ -762,6 +762,11 @@
        <attribute name="action">win.tool-pen-line-style</attribute>
        <attribute name="target">dot</attribute>
       </item>
+      <item>
+       <attribute name="label" translatable="yes">chalk</attribute>
+       <attribute name="action">win.tool-pen-line-style</attribute>
+       <attribute name="target">chalk</attribute>
+      </item>
      </section>
      <section>
       <item>

@@ -83,6 +83,8 @@ auto strokeTypeToLineStyle(StrokeType type) -> LineStyle {
             return StrokeStyle::parseStyle("dashdot");
         case STROKE_TYPE_DOTTED:
             return StrokeStyle::parseStyle("dot");
+        case STROKE_TYPE_CHALK:
+            return StrokeStyle::parseStyle("chalk");
         default:
             return {};
     }

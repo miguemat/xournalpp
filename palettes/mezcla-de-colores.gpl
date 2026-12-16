@@ -1,0 +1,18 @@
+GIMP Palette
+Name: Mezcla de colores (primarios y secundarios)
+#
+# Primarios de la pintura (con "Mezclar como pintura" del bote: amarillo + cian = verde,
+# amarillo + magenta = rojo, magenta + cian = azul violeta)
+255 230   0 Amarillo (primario)
+230   0 140 Magenta (primario)
+  0 170 235 Cian (primario)
+# Secundarios
+230  30  20 Rojo (amarillo + magenta)
+ 30 160  50 Verde (amarillo + cian)
+ 50  40 180 Azul violeta (magenta + cian)
+# Otros de la rueda de colores
+255 140   0 Naranja
+130  40 160 Morado
+ 90  50  30 Marrón
+  0   0   0 Negro
+255 255 255 Blanco

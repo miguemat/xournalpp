@@ -12,6 +12,7 @@ Versión de Xournal++ pensada para docentes de ciencias. Se basa en la rama `mas
 | Comprobación de tipo de archivo `.xopp` invertida | Se rechazaba un archivo con el tipo correcto y se aceptaba cualquier otro | Se compara ignorando espacios y saltos de línea |
 | Detección del formato de imágenes | Siempre se leían los mismos primeros 4 KB | Se lee el archivo por bloques. Una imagen dañada ya no cierra la versión de depuración |
 | Pegado desde el portapapeles | Valores inválidos de herramienta o terminación de trazo se guardaban y luego se leían fuera de rango | Se rechazan al leerlos |
+| Nombre de las paletas en español | En Preferencias → Paleta todas decían "La paleta no tiene Nombre": se buscaba la palabra traducida ("Nombre") en vez de `Name:` | Se busca siempre `Name:` |
 
 ### 2. OCR en vivo (escritura a mano → texto)
 
@@ -194,6 +195,47 @@ negro) y con *Formato de papel*.
 
 Las ventanas del menú Aula flotan sobre la página y al cerrarlas solo se ocultan: al volver a abrirlas siguen igual.
 
+### 7. Trazo de tiza
+
+La tiza es **un estilo de línea más del lápiz**, junto a estándar, discontinua y punteada. Se elige igual que
+esos:
+
+- **Herramientas → Opciones de lápiz → tiza**, o
+- la flecha junto al botón del lápiz → **tiza**, o
+- el botón **tiza** de la barra de herramientas, si lo agregas en *Editar → Barras de herramientas → Personalizar*.
+
+El trazo tiene el grano irregular de la tiza sobre la pizarra. Las líneas finas quedan casi continuas y las
+gruesas muestran más el grano. La **sensibilidad a la presión** del lápiz se mantiene: con más presión la línea
+es más gruesa. La presión se activa en *Preferencias → Lápiz*. Para que se vea como una pizarra de verdad, usa
+un fondo de color oscuro (*Cuaderno → Color de papel*, verde o negro) y la paleta **Tizas**.
+
+Se ve igual al escribir, al guardar, al exportar a PDF o imagen y al copiar y pegar. En el archivo se guarda
+como `style="chalk"`. Si el archivo se abre en un Xournal++ normal, la tiza aparece como una línea continua y no
+se pierde nada.
+
+### 8. Paletas listas
+
+En **Preferencias → Paleta** aparecen, además de las dos de siempre:
+
+| Paleta | Para qué |
+|---|---|
+| **Tizas (pizarra verde o negra)** | Blanco tiza, amarillo, naranja, rosado, rojo claro, lila, celeste, azul claro, verde claro y gris: colores claros que se leen sobre fondo oscuro |
+| **Plumones de pizarra blanca** | Negro, azul, rojo, verde, morado, naranja, marrón y un amarillo resaltador |
+| **Primaria (colores vivos)** | Los 12 colores básicos de los niños |
+| **Mezcla de colores (primarios y secundarios)** | Amarillo, magenta y cian (primarios de la pintura) y sus mezclas: rojo, verde y azul violeta; además naranja, morado, marrón, negro y blanco. Con el bote de pintura y *Mezclar como pintura*, amarillo + cian da el verde de la paleta |
+
+Al elegir una paleta y pulsar *Aceptar*, cambian los colores de la barra de herramientas. Para tener una paleta
+propia, crea un archivo `.gpl` (el formato de paletas de GIMP, Inkscape o Krita) y ponlo en la carpeta *Paletas
+de usuario*. El enlace en esa misma pestaña abre la carpeta. Por ejemplo:
+
+```
+GIMP Palette
+Name: Mi paleta de biología
+#
+ 34 139  34 Clorofila
+200  30  30 Sangre oxigenada
+```
+
 ## Cómo generar el instalador de Windows
 
 1. En GitHub, haz un *fork* de `xournalpp/xournalpp` con tu cuenta.
@@ -218,12 +260,14 @@ Las ventanas del menú Aula flotan sobre la página y al cerrarlas solo se ocult
   `src/core/gui/handcursor/`, `src/core/gui/dialog/HandCursorDialog.*`, `resources/cursors/` y
   `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` (cálculo),
   `BaseShapeHandler.cpp` y `StrokeHandler.cpp` (uso), `src/core/view/overlays/SnapMarkers.*` (marcadores) y
-  `src/core/gui/dialog/SnapSettingsDialog.*`; los fondos en `src/core/view/background/ScienceBackgroundViews.*`;
+  `src/core/gui/dialog/SnapSettingsDialog.*`; los fondos en `src/core/view/background/ScienceBackgroundViews.*`; la tiza en `src/core/view/ChalkTexture.*`,
+  `StrokeView.cpp` y `StrokeToolView.cpp` (estilo de línea `chalk` en `LineStyle`/`StrokeStyle`); las paletas en `palettes/`;
   el menú Aula en `src/core/control/aula/` (expresiones, graficador, fórmulas, biblioteca, inserción) y
   `src/core/gui/dialog/aula/`. Las figuras incluidas se generan con `tools/aula/generar_figuras.py`.
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
 - Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`, `ExpressionTest.cpp`,
   `FigureLibraryTest.cpp`, `FormulaTest.cpp`, `CalculusTest.cpp`, `RegionFillTest.cpp`,
-  `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`.
-  En Linux pasan 197 de 197 con AddressSanitizer y UBSan.
+  `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp`, `ObjectIOStreamTest.cpp`,
+  `StrokeStyleTest.cpp` y `ColorPaletteTest.cpp`.
+  En Linux pasan 200 de 200 con AddressSanitizer y UBSan.

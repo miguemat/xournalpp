@@ -428,6 +428,22 @@ TEST(UtilObjectIOStream, testReadStroke) {
     }
 }
 
+TEST(UtilObjectIOStream, testReadChalkStroke) {
+    Stroke stroke;
+    stroke.addPoint(Point(1, 2));
+    stroke.addPoint(Point(30, 4));
+    LineStyle chalk;
+    chalk.setChalk(true);
+    stroke.setLineStyle(chalk);
+    std::string out_string = serializeStroke(stroke);
+    ObjectInputStream istream;
+    istream.read(out_string.c_str(), out_string.size());
+    Stroke in_stroke;
+    in_stroke.readSerialized(istream);
+    EXPECT_TRUE(in_stroke.getLineStyle().isChalk());
+    assertStrokeEquality(stroke, in_stroke);
+}
+
 TEST(UtilObjectIOStream, testReadStrokeRejectsInvalidEnums) {
     // Serialized data can come from another process via the clipboard: out-of-range enum values must be rejected
     // instead of being used later as array indices.

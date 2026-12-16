@@ -13,12 +13,13 @@ LineStyle::LineStyle() = default;
 
 LineStyle::~LineStyle() = default;
 
-auto LineStyle::operator==(const LineStyle& rhs) const -> bool { return dashes == rhs.dashes; }
+auto LineStyle::operator==(const LineStyle& rhs) const -> bool { return dashes == rhs.dashes && chalk == rhs.chalk; }
 
 void LineStyle::serialize(ObjectOutputStream& out) const {
     out.writeObject("LineStyle");
 
     out.writeData(this->dashes);
+    out.writeInt(this->chalk ? 1 : 0);
 
     out.endObject();
 }
@@ -27,6 +28,7 @@ void LineStyle::readSerialized(ObjectInputStream& in) {
     in.readObject("LineStyle");
 
     in.readData(dashes);
+    chalk = in.readInt() != 0;
 
     in.endObject();
 }

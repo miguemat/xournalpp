@@ -186,10 +186,12 @@ enum StrokeType {
     STROKE_TYPE_STANDARD = 1,
     STROKE_TYPE_DASHED = 2,
     STROKE_TYPE_DASHDOTTED = 3,
-    STROKE_TYPE_DOTTED = 4
+    STROKE_TYPE_DOTTED = 4,
+    STROKE_TYPE_CHALK = 5
 };
 
-static constexpr std::array<std::string_view, 5> strokeTypeNames{"none", "standard", "dashed", "dashdot", "dot"};
+static constexpr std::array<std::string_view, 6> strokeTypeNames{"none",    "standard", "dashed",
+                                                                 "dashdot", "dot",      "chalk"};
 
 auto strokeTypeFromString(const std::string& type) -> StrokeType;
 auto strokeTypeToLineStyle(StrokeType type) -> LineStyle;

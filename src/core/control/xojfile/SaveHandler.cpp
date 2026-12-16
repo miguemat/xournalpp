@@ -159,7 +159,7 @@ void SaveHandler::visitStrokeExtended(XmlPointNode* stroke, const Stroke* s) {
 
     stroke->setAttrib(xoj::xml_attrs::CAPSTYLE_STR, StrokeCapStyle::NAMES[capStyle]);
 
-    if (s->getLineStyle().hasDashes()) {
+    if (s->getLineStyle().hasDashes() || s->getLineStyle().isChalk()) {
         stroke->setAttrib(xoj::xml_attrs::STYLE_STR, StrokeStyle::formatStyle(s->getLineStyle()));
     }
 }

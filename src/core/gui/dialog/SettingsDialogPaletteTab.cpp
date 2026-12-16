@@ -168,7 +168,8 @@ auto SettingsDialogPaletteTab::newPaletteListBoxRow(Palette& palette) -> GtkWidg
     GtkWidget* rowContent = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
     gtk_list_box_row_set_child(GTK_LIST_BOX_ROW(listBoxRow), rowContent);
 
-    std::string const paletteName = palette.getHeader(std::string{FS(_F("Name"))});
+    // The key in the .gpl file is never translated
+    std::string const paletteName = palette.getHeader("Name");
     GtkWidget* text = nullptr;
     if (paletteName.empty()) {
         text = newPaletteTextBox(std::string{"<i>" + FS(_F("Palette has no Name")) + "</i>"}, palette.getFilePath());

@@ -50,6 +50,14 @@ public:
      */
     void setDashes(std::vector<double>&& dashes);
 
+    /**
+     * Chalk: the stroke is drawn with the grain of chalk on a board (a texture fixed to the page).
+     * It is saved as the line style "chalk"; other versions of Xournal++ draw it as a plain line.
+     */
+    bool isChalk() const { return chalk; }
+    void setChalk(bool c) { chalk = c; }
+
 private:
     std::vector<double> dashes;
+    bool chalk = false;
 };

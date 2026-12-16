@@ -33,6 +33,10 @@ public:
     void draw(const Context& ctx) const override;
 
 private:
+    /// Draw the stroke as it is (without the chalk texture)
+    void drawStroke(const Context& ctx) const;
+
+private:
     const Stroke* s;
 
 public:

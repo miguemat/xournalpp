@@ -13,6 +13,7 @@
 namespace {
 
 constexpr auto CUSTOM_KEY = "cust: ";
+constexpr auto CHALK_KEY = "chalk";
 
 const std::map<std::string, std::vector<double>> predefinedPatterns = {
         {"dash", {6, 3}}, {"dashdot", {6, 3, 0.5, 3}}, {"dot", {0.5, 3}}};
@@ -39,6 +40,11 @@ auto formatStyle(const std::vector<double>& dashes) -> std::string {
 }  // namespace
 
 auto StrokeStyle::parseStyle(const std::string& style) -> LineStyle {
+    if (style == CHALK_KEY) {
+        LineStyle ls;
+        ls.setChalk(true);
+        return ls;
+    }
     auto it = predefinedPatterns.find(style);
     if (it != predefinedPatterns.end()) {
         LineStyle ls;
@@ -69,6 +75,9 @@ auto StrokeStyle::parseStyle(const std::string& style) -> LineStyle {
 }
 
 auto StrokeStyle::formatStyle(const LineStyle& style) -> std::string {
+    if (style.isChalk()) {
+        return CHALK_KEY;
+    }
     const auto& dashes = style.getDashes();
     if (!dashes.empty()) {
         return ::formatStyle(dashes);

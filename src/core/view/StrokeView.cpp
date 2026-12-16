@@ -1,5 +1,8 @@
 #include "StrokeView.h"
 
+#include "util/raii/CairoWrappers.h"  // for CairoSaveGuard
+#include "view/ChalkTexture.h"         // for createChalkMask
+
 #include <algorithm>  // for max
 #include <cmath>      // for ceil
 
@@ -11,6 +14,8 @@
 #include "util/Rectangle.h"  // for Rectangle
 #include "view/Mask.h"       // for Mask
 #include "view/View.h"       // for Context, OPACITY_NO_AUDIO, view
+#include "util/raii/CairoWrappers.h"  // for CairoSaveGuard
+#include "view/ChalkTexture.h"         // for createChalkMask
 
 #include "ErasableStrokeView.h"  // for ErasableStrokeView
 #include "StrokeViewHelper.h"
@@ -24,6 +29,25 @@ using namespace xoj::view;
 StrokeView::StrokeView(const Stroke* s): s(s) {}
 
 void StrokeView::draw(const Context& ctx) const {
+    if (s->getLineStyle().isChalk() && !ctx.noColor && s->getPointCount() >= 2) {
+        // Chalk: the stroke, then the grain of the board through a mask. Only the box of the stroke is used.
+        cairo_t* cr = ctx.cr;
+        xoj::util::CairoSaveGuard guard(cr);
+        const auto box = s->getBoundingBox();
+        cairo_rectangle(cr, box.x - 1, box.y - 1, box.width + 2, box.height + 2);
+        cairo_clip(cr);
+        cairo_push_group(cr);
+        drawStroke(ctx);
+        cairo_pop_group_to_source(cr);
+        cairo_pattern_t* grain = createChalkMask();
+        cairo_mask(cr, grain);
+        cairo_pattern_destroy(grain);
+        return;
+    }
+    drawStroke(ctx);
+}
+
+void StrokeView::drawStroke(const Context& ctx) const {
 
     if (s->getPointCount() < 2) {
         // Should not happen
