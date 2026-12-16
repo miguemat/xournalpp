@@ -28,6 +28,8 @@
 #include "gui/dialog/aula/ClassroomTools.h"       // for showTimer...
 #include "gui/dialog/aula/FigureLibraryWindow.h"  // for FigureLibraryWindow
 #include "gui/dialog/aula/GraphDialog.h"     // for GraphDialog
+#include "gui/dialog/aula/InkReplayWindow.h"  // for InkReplayWindow
+#include "gui/dialog/aula/SymbolsWindow.h"    // for showSymbols
 #include "gui/dialog/HandCursorDialog.h"
 #include "gui/dialog/OcrLiveDialog.h"
 #include "gui/dialog/RenameLayerDialog.h"
@@ -1253,6 +1255,16 @@ struct ActionProperties<Action::MAGNIFIER> {
         g_simple_action_set_state(ga, p);
         xoj::aula::ClassroomOverlays::get(ctrl).setMagnifier(g_variant_get_boolean(p));
     }
+};
+
+template <>
+struct ActionProperties<Action::INK_REPLAY> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { xoj::aula::InkReplayWindow::show(ctrl); }
+};
+
+template <>
+struct ActionProperties<Action::SYMBOLS_PANEL> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { xoj::aula::showSymbols(ctrl); }
 };
 
 template <>

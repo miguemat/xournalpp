@@ -72,6 +72,59 @@ Los trazos que siguen en la misma línea se juntan y se reconocen juntos. Para d
 al menos 20 puntos, aunque la palabra empiece con un punto, una tilde o un trazo corto; así una palabra no se parte
 en letras sueltas. Un punto aislado (menos de 6 puntos de ancho y de alto) no se convierte.
 
+### 3. Cursor "mano con lápiz"
+
+Hay tres manos, todas basadas en el dibujo del autor de esta versión (`resources/cursors/`):
+
+| Herramienta | Mano | Color |
+|---|---|---|
+| Lápiz y puntero láser | Mano con rotulador (`mano-rotulador.svg`) | Punta y, si se activa, cuerpo del color de la herramienta |
+| Resaltador | Mano con resaltador de punta biselada (`mano-resaltador.svg`) | Punta y cuerpo del color del resaltador |
+| Borrador | Mano sujetando una goma blanca (`mano-borrador.svg`), dibujo del autor con el mismo encuadre que la del rotulador | Colores fijos. El punto de borrado es el borde exterior de la goma; encima se dibuja el cuadrado del área que se borra, como en el cursor clásico |
+
+**Dónde se elige.** En el mismo lugar que el resto de cursores de Xournal++:
+*Editar → Preferencias → Ver → Cursor → Icono del cursor para el lápiz → Mano con lápiz (mano derecha / mano izquierda)*.
+Junto a esa lista, el botón **Personalizar mano…** abre la configuración de la mano. La misma ventana también está en
+*Herramientas → Cursor de mano…*.
+
+**Cuándo se ve.** Por defecto, la mano aparece **solo al escribir**, es decir, con el lápiz apoyado o el botón del
+ratón presionado. El resto del tiempo se ve el cursor normal de Xournal++, igual que con "Punto pequeño". Si se
+desmarca la casilla, la mano también se ve al mover el lápiz o el ratón sin escribir.
+
+**Resaltar posición del cursor.** Si esta opción de Preferencias está activada, el círculo se dibuja alrededor de la
+punta, con el radio y los colores elegidos.
+
+**Otras opciones de *Personalizar mano…*:**
+- **Imagen de la mano con lápiz**: la de por defecto o una propia en **SVG, PNG o JPG**.
+- **Vista previa**: muestra la mano con una línea de tinta; **haz clic sobre la punta** para marcar dónde sale la tinta.
+- **Casillas**: mostrar la mano solo al escribir, usar mano también para el resaltador y para el borrador, y pintar
+  el cuerpo del lápiz con el color de la herramienta.
+- **Ancho del cursor** (48–256 píxeles) y un color para probar la vista previa.
+
+La mano izquierda se genera como espejo automático de la derecha.
+
+#### Cómo preparar tu propia mano en SVG
+
+Con Inkscape u otro editor, añade estas marcas a tu dibujo:
+
+| Marca | Efecto |
+|---|---|
+| `class="punta"` | se pinta con el color de la herramienta |
+| `class="punta-oscura"` | se pinta con un tono más oscuro de ese color |
+| `class="cuerpo"` | se pinta con el color de la herramienta si la opción está activada |
+| `class="cuerpo-oscuro"` | igual que `cuerpo`, pero más oscuro |
+| `id="hotspot"` | un círculo pequeño e invisible en la punta: su centro es el punto donde sale la tinta |
+
+Si el SVG no tiene `id="hotspot"`, o si subes un PNG o JPG, basta con hacer clic sobre la punta en la vista previa.
+Una imagen PNG o JPG no tiene piezas separadas, así que no se puede colorear el lápiz entero: en su lugar se dibuja
+un pequeño punto del color de la herramienta en la punta.
+
+La configuración se guarda en `cursor-mano.ini`, dentro de la carpeta de configuración de Xournal++.
+
+> El cursor se entrega siempre cuadrado. GTK 3 en Windows centra los cursores no cuadrados sin mover su punto activo,
+> lo que desplazaba la tinta respecto de la punta; al ser cuadrado, la punta queda exacta. Si en tu equipo la mano se
+> ve recortada o pequeña, ajusta el ancho en el diálogo.
+
 ### 4. Imán de puntos (unir líneas sin huecos, tangentes y perpendiculares)
 
 Funciona como los "puntos de ajuste" de PowerPoint o de los programas de CAD. Con las herramientas de **línea recta,
@@ -84,6 +137,7 @@ aparece en naranja, con su nombre.
 | cuadrado | **Extremo** | extremos de líneas y esquinas de figuras |
 | triángulo | **Punto medio** | mitad de cada segmento recto |
 | círculo con cruz | **Centro** | centro de circunferencias, elipses y rectángulos |
+| aspa | **Intersección** | donde se cruzan dos trazos |
 | círculo sobre una recta | **Tangente** | donde una recta que empieza fuera toca una curva |
 | guía punteada | **Tangente**, **Prolongación**, **Perpendicular** | si la recta empieza sobre un trazo: su tangente (en una curva), su prolongación (desde el extremo de una recta) o su perpendicular (la normal) |
 | reloj de arena | **Sobre la línea** | cualquier punto de un trazo, si no hay otro punto cerca |
@@ -107,6 +161,36 @@ Ejemplos de clase:
 - La tangente y la normal en un punto de una curva, por ejemplo la velocidad y la fuerza centrípeta en un movimiento
   circular: empieza sobre la curva y sigue la guía punteada.
 - Un radio: empieza en el *Centro*.
+
+**Medidas en vivo.** Mientras dibujas una recta o una flecha aparece su longitud en cm y su ángulo (0° hacia la
+derecha, 90° hacia arriba). Si empieza en otra recta, también el ángulo entre las dos (∠). Con el rectángulo se ve
+ancho × alto y con la elipse el radio (o los dos ejes). Se puede quitar en *Opciones del imán…*; funciona aunque el
+imán esté apagado.
+
+### 5. Fondos científicos
+
+En *Cuaderno → Fondo de papel* (y en *Configurar plantilla de página*) hay papeles nuevos: **milimetrado** (con y sin
+borde), **polar** (circunferencias cada cm, rayos cada 15° y grados escritos), **semilogarítmico**, **logarítmico
+(log-log)** y **hexagonal** para fórmulas de química orgánica. Se pueden combinar con *Color de papel* (por ejemplo,
+negro) y con *Formato de papel*.
+
+### 6. Menú Aula
+
+| Herramienta | Para qué |
+|---|---|
+| **Graficar una función…** | Escribe una o varias funciones de x (`2x^2 - 3`, `sen(x)`, `√x`, `1/x`, `|x|`, `2^x`). Elige el rango (admite `2π`), el tamaño en cm, cuadrícula, números, marcas en múltiplos de π y las ecuaciones. Se inserta como trazos y textos editables, seleccionados para moverlos. Las asíntotas (tan, 1/x) se cortan bien. |
+| **Símbolos y fórmulas…** | Escribe `H2SO4`, `Fe3+`, `SO4 2-`, `CuSO4*5H2O`, `2H2 + O2 -> 2H2O`, `N2 + 3H2 <=> 2NH3`, `x^2`, `v_0`, `10^-19` y se escribe H₂SO₄, Fe³⁺, SO₄²⁻, CuSO₄·5H₂O, → y ⇌, x², v₀, 10⁻¹⁹, sin LaTeX. Pestañas de símbolos de química, física, matemática, griego y constantes físicas. Va al texto que se está editando o crea un texto nuevo. |
+| **Biblioteca de figuras…** | 44 figuras incluidas (laboratorio, circuitos, mecánica, óptica, química, matemática). Clic para insertar. *Guardar selección…* guarda tus dibujos con nombre y categoría. *Importar…* añade archivos .xopp, SVG, PNG o JPG. Clic derecho: exportar como SVG, abrir para editar, eliminar. Tus figuras están en la carpeta de configuración, `figures/`; cada una es un archivo .xopp normal. |
+| **Guardar la selección como figura…** | Igual que el botón de la biblioteca, desde el menú. |
+| **Cortina** | Tapa la página; arrastra su borde naranja (o usa la rueda) para descubrir la solución paso a paso. Doble clic: abrir o cerrar del todo. ✕ para quitarla. |
+| **Foco** | Oscurece todo menos un círculo alrededor del lápiz; se puede escribir dentro. Barra superior: − + ✕. |
+| **Lupa** | Lente de ×1,5 a ×5 junto al lápiz, que muestra ampliado lo que hay debajo, también mientras escribes. |
+| **Repetir la escritura de la página…** | Reproduce la página trazo a trazo en el orden en que se dibujó, a 0,5× a 8×, con barra para ir a cualquier momento y pantalla completa. Para grabarla en video en Windows 11: Win + Alt + R (Xbox Game Bar) o la Herramienta Recortes. |
+| **Temporizador…** | Cuenta atrás (botones de 1 a 15 min, cambia de color los últimos 10 s, parpadea y suena al terminar) y cronómetro. |
+| **Sorteo de alumno…** | Escribe la lista una vez (se guarda); elige un nombre con una ruleta, sin repetir hasta que salgan todos. |
+| **Dados…** | De 1 a 6 dados de 4, 6, 8, 10, 12 o 20 caras, con la suma. Útil en probabilidad. |
+
+Las ventanas del menú Aula flotan sobre la página y al cerrarlas solo se ocultan: al volver a abrirlas siguen igual.
 
 ## Cómo generar el instalador de Windows
 
@@ -132,9 +216,12 @@ Ejemplos de clase:
   `src/core/gui/handcursor/`, `src/core/gui/dialog/HandCursorDialog.*`, `resources/cursors/` y
   `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` (cálculo),
   `BaseShapeHandler.cpp` y `StrokeHandler.cpp` (uso), `src/core/view/overlays/SnapMarkers.*` (marcadores) y
-  `src/core/gui/dialog/SnapSettingsDialog.*`.
+  `src/core/gui/dialog/SnapSettingsDialog.*`; los fondos en `src/core/view/background/ScienceBackgroundViews.*`;
+  el menú Aula en `src/core/control/aula/` (expresiones, graficador, fórmulas, biblioteca, inserción) y
+  `src/core/gui/dialog/aula/`. Las figuras incluidas se generan con `tools/aula/generar_figuras.py`.
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
   y sirve para otras funciones.
-- Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`,
+- Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`, `ExpressionTest.cpp`,
+  `FigureLibraryTest.cpp`, `FormulaTest.cpp`,
   `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp` y `ObjectIOStreamTest.cpp`.
-  En Linux pasan 165 de 165 con AddressSanitizer y UBSan.
+  En Linux pasan 186 de 186 con AddressSanitizer y UBSan.

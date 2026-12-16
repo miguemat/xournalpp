@@ -1010,6 +1010,8 @@ void TextEditor::cutToClipboard() {
     this->repaintEditor();
 }
 
+void TextEditor::insertText(const std::string& text) { iMCommitCallback(nullptr, text.c_str(), this); }
+
 void TextEditor::pasteFromClipboard() {
     auto* clipboard = gtk_widget_get_clipboard(this->xournalWidget);
     gtk_text_buffer_paste_clipboard(this->buffer.get(), clipboard, nullptr, true);

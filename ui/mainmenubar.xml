@@ -910,6 +910,10 @@
      <attribute name="action">win.graph-function</attribute>
     </item>
     <item>
+     <attribute name="label" translatable="yes">Symbols and Formulas…</attribute>
+     <attribute name="action">win.symbols-panel</attribute>
+    </item>
+    <item>
      <attribute name="label" translatable="yes">Figure Library…</attribute>
      <attribute name="action">win.figure-library</attribute>
     </item>
@@ -930,6 +934,10 @@
     <item>
      <attribute name="label" translatable="yes">Magnifier</attribute>
      <attribute name="action">win.magnifier</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Replay the Writing of the Page…</attribute>
+     <attribute name="action">win.ink-replay</attribute>
     </item>
    </section>
    <section id="menuClassroomTools">

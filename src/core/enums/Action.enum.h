@@ -194,6 +194,8 @@ enum class Action : size_t {
     SCREEN_SHADE,                ///< Action whose state is whether the curtain covers the page
     SPOTLIGHT,                   ///< Action whose state is whether the spotlight is on
     MAGNIFIER,                   ///< Action whose state is whether the magnifier is on
+    INK_REPLAY,                  ///< Replays the writing of the current page
+    SYMBOLS_PANEL,               ///< Opens the symbols and formulas
 
     // Keep this last value
     ENUMERATOR_COUNT

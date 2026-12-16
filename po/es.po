@@ -4550,11 +4550,11 @@ msgstr "Duplicar página"
 
 #: ../ui/mainmenubar.xml:461
 msgid "Move Page _Up"
-msgstr ""
+msgstr "Mover página _arriba"
 
 #: ../ui/mainmenubar.xml:465
 msgid "Move Page _Down"
-msgstr ""
+msgstr "Mover página a_bajo"
 
 #: ../ui/mainmenubar.xml:469
 msgid "Append New PDF Pages"
@@ -4622,11 +4622,11 @@ msgstr "_Texto"
 
 #: ../ui/mainmenubar.xml:562
 msgid "_Link"
-msgstr ""
+msgstr "_Enlace"
 
 #: ../ui/mainmenubar.xml:568
 msgid "LaTe_X"
-msgstr ""
+msgstr "LaTe_X"
 
 #: ../ui/mainmenubar.xml:574
 msgid "_Image"
@@ -5487,3 +5487,396 @@ msgstr "La expresión está incompleta"
 #: aula-ciencias
 msgid "The expression is empty"
 msgstr "La expresión está vacía"
+
+#: aula-ciencias
+msgid "The SVG picture could not be read"
+msgstr "No se pudo leer la imagen SVG"
+
+#: aula-ciencias
+msgid "The file is empty or could not be read"
+msgstr "El archivo está vacío o no se pudo leer"
+
+#: aula-ciencias
+msgid "Select the drawing to save first"
+msgstr "Primero selecciona el dibujo que quieres guardar"
+
+#: aula-ciencias
+msgid "The figure could not be read"
+msgstr "No se pudo leer la figura"
+
+#: aula-ciencias
+msgid "Spotlight"
+msgstr "Foco"
+
+#: aula-ciencias
+msgid "Smaller"
+msgstr "Más pequeño"
+
+#: aula-ciencias
+msgid "Larger"
+msgstr "Más grande"
+
+#: aula-ciencias
+msgid "Close the spotlight"
+msgstr "Cerrar el foco"
+
+#: aula-ciencias
+msgid "Less zoom"
+msgstr "Menos aumento"
+
+#: aula-ciencias
+msgid "More zoom"
+msgstr "Más aumento"
+
+#: aula-ciencias
+msgid "Close the magnifier"
+msgstr "Cerrar la lupa"
+
+#: aula-ciencias
+msgid "Magnifier"
+msgstr "Lupa"
+
+#: aula-ciencias
+msgid "Drag to reveal or cover. Double click: open or close completely."
+msgstr "Arrastra para descubrir o tapar. Doble clic: abrir o cerrar del todo."
+
+#: aula-ciencias
+msgid "Curtain · drag to reveal"
+msgstr "Cortina · arrastra para descubrir"
+
+#: aula-ciencias
+msgid "Timer"
+msgstr "Temporizador"
+
+#: aula-ciencias
+msgid "Countdown"
+msgstr "Cuenta atrás"
+
+#: aula-ciencias
+msgid "Stopwatch"
+msgstr "Cronómetro"
+
+#: aula-ciencias
+msgid "min"
+msgstr "min"
+
+#: aula-ciencias
+msgid "s"
+msgstr "s"
+
+#: aula-ciencias
+msgid "Start"
+msgstr "Iniciar"
+
+#: aula-ciencias
+msgid "Continue"
+msgstr "Continuar"
+
+#: aula-ciencias
+msgid "Random student"
+msgstr "Sorteo de alumno"
+
+#: aula-ciencias
+msgid "Choose"
+msgstr "Elegir"
+
+#: aula-ciencias
+msgid "Start again"
+msgstr "Empezar de nuevo"
+
+#: aula-ciencias
+msgid "Do not repeat until everybody has been chosen"
+msgstr "No repetir hasta que hayan salido todos"
+
+#: aula-ciencias
+msgid "Students (one per line):"
+msgstr "Alumnos (uno por línea):"
+
+#: aula-ciencias
+#, c-format
+msgid "%zu students · %zu still to be chosen"
+msgstr "%zu alumnos · faltan %zu por salir"
+
+#: aula-ciencias
+#, c-format
+msgid "%zu students"
+msgstr "%zu alumnos"
+
+#: aula-ciencias
+msgid "Write the names below"
+msgstr "Escribe los nombres abajo"
+
+#: aula-ciencias
+msgid "Dice"
+msgstr "Dados"
+
+#: aula-ciencias
+msgid "Faces"
+msgstr "Caras"
+
+#: aula-ciencias
+msgid "Roll"
+msgstr "Lanzar"
+
+#: aula-ciencias
+#, c-format
+msgid "Total: %d"
+msgstr "Total: %d"
+
+#: aula-ciencias
+msgid "My figures"
+msgstr "Mis figuras"
+
+#: aula-ciencias
+msgid "Figure library"
+msgstr "Biblioteca de figuras"
+
+#: aula-ciencias
+msgid "Click a figure to insert it in the page. Right click for more options."
+msgstr "Haz clic en una figura para insertarla en la página. Clic derecho para más opciones."
+
+#: aula-ciencias
+msgid "Save selection…"
+msgstr "Guardar selección…"
+
+#: aula-ciencias
+msgid "Import…"
+msgstr "Importar…"
+
+#: aula-ciencias
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+#: aula-ciencias
+msgid "Save the selected drawing as a new figure"
+msgstr "Guardar el dibujo seleccionado como una figura nueva"
+
+#: aula-ciencias
+msgid "Add .xopp figures, SVG pictures or images"
+msgstr "Añadir figuras .xopp, imágenes SVG o fotos"
+
+#: aula-ciencias
+msgid "No figures here yet. Select a drawing and press \"Save selection…\"."
+msgstr "Aún no hay figuras aquí. Selecciona un dibujo y pulsa \"Guardar selección…\"."
+
+#: aula-ciencias
+msgid "Inserted:"
+msgstr "Insertada:"
+
+#: aula-ciencias
+msgid "Insert"
+msgstr "Insertar"
+
+#: aula-ciencias
+msgid "Export as SVG…"
+msgstr "Exportar como SVG…"
+
+#: aula-ciencias
+msgid "Open to edit"
+msgstr "Abrir para editar"
+
+#: aula-ciencias
+msgid "Export as SVG"
+msgstr "Exportar como SVG"
+
+#: aula-ciencias
+msgid "_Save"
+msgstr "_Guardar"
+
+#: aula-ciencias
+msgid "Saved:"
+msgstr "Guardado:"
+
+#: aula-ciencias
+#, c-format
+msgid "Delete the figure \"%s\"? This cannot be undone."
+msgstr "¿Eliminar la figura \"%s\"? No se puede deshacer."
+
+#: aula-ciencias
+msgid "Import figures"
+msgstr "Importar figuras"
+
+#: aula-ciencias
+msgid "Figures and pictures (xopp, svg, png, jpg)"
+msgstr "Figuras e imágenes (xopp, svg, png, jpg)"
+
+#: aula-ciencias
+#, c-format
+msgid "%d figures imported"
+msgstr "%d figuras importadas"
+
+#: aula-ciencias
+msgid "Save as figure"
+msgstr "Guardar como figura"
+
+#: aula-ciencias
+msgid "for example: Erlenmeyer flask"
+msgstr "por ejemplo: Matraz Erlenmeyer"
+
+#: aula-ciencias
+msgid "Category"
+msgstr "Categoría"
+
+#: aula-ciencias
+msgid "Figure"
+msgstr "Figura"
+
+#: aula-ciencias
+msgid "Replay the writing"
+msgstr "Repetir la escritura"
+
+#: aula-ciencias
+msgid "From the start"
+msgstr "Desde el principio"
+
+#: aula-ciencias
+msgid "Drag to go to any moment of the writing"
+msgstr "Arrastra para ir a cualquier momento de la escritura"
+
+#: aula-ciencias
+msgid "Full screen"
+msgstr "Pantalla completa"
+
+#: aula-ciencias
+msgid "Speed"
+msgstr "Velocidad"
+
+#: aula-ciencias
+msgid "Play"
+msgstr "Reproducir"
+
+#: aula-ciencias
+msgid "Play again"
+msgstr "Repetir"
+
+#: aula-ciencias
+msgid "Chemistry"
+msgstr "Química"
+
+#: aula-ciencias
+msgid "Physics"
+msgstr "Física"
+
+#: aula-ciencias
+msgid "Mathematics"
+msgstr "Matemática"
+
+#: aula-ciencias
+msgid "Greek"
+msgstr "Griego"
+
+#: aula-ciencias
+msgid "Gravity on Earth"
+msgstr "Gravedad en la Tierra"
+
+#: aula-ciencias
+msgid "Speed of light"
+msgstr "Velocidad de la luz"
+
+#: aula-ciencias
+msgid "Gravitational constant"
+msgstr "Constante de gravitación"
+
+#: aula-ciencias
+msgid "Coulomb constant"
+msgstr "Constante de Coulomb"
+
+#: aula-ciencias
+msgid "Elementary charge"
+msgstr "Carga elemental"
+
+#: aula-ciencias
+msgid "Electron mass"
+msgstr "Masa del electrón"
+
+#: aula-ciencias
+msgid "Proton mass"
+msgstr "Masa del protón"
+
+#: aula-ciencias
+msgid "Planck constant"
+msgstr "Constante de Planck"
+
+#: aula-ciencias
+msgid "Avogadro number"
+msgstr "Número de Avogadro"
+
+#: aula-ciencias
+msgid "Gas constant"
+msgstr "Constante de los gases"
+
+#: aula-ciencias
+msgid "Boltzmann constant"
+msgstr "Constante de Boltzmann"
+
+#: aula-ciencias
+msgid "Speed of sound in air"
+msgstr "Velocidad del sonido en el aire"
+
+#: aula-ciencias
+msgid "Density of water"
+msgstr "Densidad del agua"
+
+#: aula-ciencias
+msgid "Atmospheric pressure"
+msgstr "Presión atmosférica"
+
+#: aula-ciencias
+msgid "Symbols and formulas"
+msgstr "Símbolos y fórmulas"
+
+#: aula-ciencias
+msgid "Formula (H2SO4, Fe3+, SO4 2-, 2H2 + O2 -> 2H2O, x^2, v_0, 10^-19):"
+msgstr "Fórmula (H2SO4, Fe3+, SO4 2-, 2H2 + O2 -> 2H2O, x^2, v_0, 10^-19):"
+
+#: aula-ciencias
+msgid "Constants"
+msgstr "Constantes"
+
+#: aula-ciencias
+msgid "Symbols and Formulas…"
+msgstr "Símbolos y fórmulas…"
+
+#: aula-ciencias
+msgid "Figure Library…"
+msgstr "Biblioteca de figuras…"
+
+#: aula-ciencias
+msgid "Save Selection as Figure…"
+msgstr "Guardar la selección como figura…"
+
+#: aula-ciencias
+msgid "Curtain"
+msgstr "Cortina"
+
+#: aula-ciencias
+msgid "Replay the Writing of the Page…"
+msgstr "Repetir la escritura de la página…"
+
+#: aula-ciencias
+msgid "Timer…"
+msgstr "Temporizador…"
+
+#: aula-ciencias
+msgid "Random Student…"
+msgstr "Sorteo de alumno…"
+
+#: aula-ciencias
+msgid "Dice…"
+msgstr "Dados…"
+
+#: aula-ciencias
+msgid "First select the drawing with the selection tool (rectangle or lasso), then save it."
+msgstr "Primero selecciona el dibujo con la herramienta de selección (rectángulo o lazo) y luego guárdalo."
+
+#: aula-ciencias
+msgid "The symbol goes into the text you are editing; if you are not editing one, a new text is created in the page, ready to be moved."
+msgstr "El símbolo se añade al texto que estás editando; si no editas ninguno, se crea un texto nuevo en la página, listo para moverlo."
+
+#: aula-ciencias
+msgid "Aula"
+msgstr "Aula"
+
+#: aula-ciencias
+msgid "_OK"
+msgstr "_Aceptar"

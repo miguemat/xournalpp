@@ -93,6 +93,8 @@ public:
     void copyToClipboard() const;
     void cutToClipboard();
     void pasteFromClipboard();
+    /// Insert text at the cursor, as if typed (replaces the selection)
+    void insertText(const std::string& text);
     void selectAtCursor(TextEditor::SelectType ty);
 
     void onViewCreation() const;  ///< Call upon creation of a view

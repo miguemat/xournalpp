@@ -136,4 +136,6 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "roll-dice",
         "screen-shade",
         "spotlight",
-        "magnifier"};
+        "magnifier",
+        "ink-replay",
+        "symbols-panel"};
