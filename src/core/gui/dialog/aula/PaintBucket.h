@@ -41,6 +41,7 @@ private:
     GtkRange* opacityScale;
     GtkSpinButton* spacingSpin;
     GtkSpinButton* gapSpin;
+    GtkCheckButton* mixCheck;
     GtkLabel* message;
 
     fill::FillStyle style;

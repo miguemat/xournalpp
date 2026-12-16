@@ -108,6 +108,13 @@ PaintBucket::PaintBucket(Control* ctrl): ctrl(ctrl) {
     gtk_widget_set_tooltip_text(GTK_WIDGET(spacingSpin), _("Distance between the lines or the dots of the pattern"));
     gtk_box_append(GTK_BOX(bar), GTK_WIDGET(spacingSpin));
 
+    mixCheck = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(_("Mix like paint")));
+    gtk_check_button_set_active(mixCheck, style.mix);
+    gtk_widget_set_tooltip_text(GTK_WIDGET(mixCheck),
+                                _("Colors laid on top of each other mix like paint (yellow + cyan = green) instead of "
+                                  "covering each other"));
+    gtk_box_append(GTK_BOX(bar), GTK_WIDGET(mixCheck));
+
     gtk_box_append(GTK_BOX(bar), gtk_label_new(_("Close gaps")));
     gapSpin = GTK_SPIN_BUTTON(gtk_spin_button_new_with_range(0, 20, 1));
     gtk_spin_button_set_value(gapSpin, style.gapPx);
@@ -142,6 +149,7 @@ PaintBucket::PaintBucket(Control* ctrl): ctrl(ctrl) {
     g_signal_connect(opacityScale, "value-changed", G_CALLBACK(onChange), this);
     g_signal_connect(spacingSpin, "value-changed", G_CALLBACK(onChange), this);
     g_signal_connect(gapSpin, "value-changed", G_CALLBACK(onChange), this);
+    g_signal_connect(mixCheck, "toggled", G_CALLBACK(onChange), this);
     g_signal_connect_swapped(close, "clicked", G_CALLBACK(+[](PaintBucket* self) {
                                  self->ctrl->getActionDatabase()->fireChangeActionState(Action::PAINT_BUCKET, false);
                              }),
@@ -156,6 +164,7 @@ void PaintBucket::readControls() {
     style.opacity = gtk_range_get_value(opacityScale) / 100;
     style.spacing = gtk_spin_button_get_value(spacingSpin) * 72 / 25.4;
     style.gapPx = gtk_spin_button_get_value(gapSpin);
+    style.mix = gtk_check_button_get_active(mixCheck);
     gtk_widget_set_sensitive(GTK_WIDGET(spacingSpin), style.pattern != fill::Pattern::Solid);
     style.save(fill::FillStyle::defaultFile());
 }
@@ -312,9 +321,19 @@ void PaintBucket::fillAt(double x, double y) {
     Element* raw = element.get();
     doc->lock();
     Layer* layer = page->getSelectedLayer();
+    // Above the earlier fills (and pictures at the bottom), below the lines
+    Element::Index insertAt = 0;
+    for (const auto* e: layer->getElementsView()) {
+        const bool isFill = e->getType() == ELEMENT_IMAGE ||
+                            (e->getType() == ELEMENT_STROKE && fill::isBucketFill(*static_cast<const Stroke*>(e)));
+        if (!isFill) {
+            break;
+        }
+        insertAt++;
+    }
     auto undo = std::make_unique<AddUndoAction>(page, false);
-    undo->addElement(layer, raw, 0);
-    layer->insertElement(std::move(element), 0);
+    undo->addElement(layer, raw, insertAt);
+    layer->insertElement(std::move(element), insertAt);
     doc->unlock();
     ctrl->getUndoRedoHandler()->addUndoAction(std::move(undo));
     Range rg(raw->getBoundingBox());

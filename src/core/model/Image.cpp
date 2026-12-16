@@ -172,6 +172,13 @@ auto Image::renderBuffer() const -> std::optional<std::string> {
     return std::nullopt;
 }
 
+bool Image::blendsLikeHighlighter() const {
+    // The chunk is written right after the header of the PNG file
+    const size_t n = std::min<size_t>(data.size(), 256);
+    const std::string head = data.substr(0, n);
+    return head.find(std::string("tEXt") + BLEND_KEYWORD + '\0' + BLEND_HIGHLIGHTER) != std::string::npos;
+}
+
 auto Image::getImage() const -> cairo_surface_t* {
     if (auto opt = renderBuffer(); opt.has_value()) {
         // An error occurred

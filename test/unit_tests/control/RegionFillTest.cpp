@@ -105,3 +105,61 @@ TEST(RegionFill, fillElements) {
     EXPECT_NEAR(box.x, r->bounds.minX, 0.5);
     EXPECT_NEAR(box.width, r->bounds.getWidth(), 0.5);
 }
+
+#include <cstdlib>
+#include <fstream>
+#include <string>
+
+TEST(RegionFill, mixLikePaint) {
+    auto c = circle(200, 200, 50);
+    RegionError err;
+    auto r = findRegion({c.get()}, 595, 842, Point(200, 200), 1, err);
+    ASSERT_TRUE(r);
+
+    FillStyle st;
+    st.mix = true;
+    auto solid = makeFill(*r, st);
+    ASSERT_EQ(solid->getType(), ELEMENT_STROKE);
+    EXPECT_EQ(static_cast<Stroke*>(solid.get())->getToolType(), StrokeTool::HIGHLIGHTER);
+    EXPECT_TRUE(isBucketFill(*static_cast<Stroke*>(solid.get())));
+
+    st.pattern = Pattern::ColoredPencil;
+    auto img = makeFill(*r, st);
+    ASSERT_EQ(img->getType(), ELEMENT_IMAGE);
+    auto* image = static_cast<Image*>(img.get());
+    EXPECT_TRUE(image->blendsLikeHighlighter());
+    EXPECT_NE(image->getImage(), nullptr);  // the PNG with the extra chunk is still valid
+
+    st.mix = false;
+    auto plain = makeFill(*r, st);
+    EXPECT_FALSE(static_cast<Image*>(plain.get())->blendsLikeHighlighter());
+}
+
+TEST(RegionFill, allStylesRender) {
+    auto c = circle(200, 200, 50);
+    RegionError err;
+    auto r = findRegion({c.get()}, 595, 842, Point(200, 200), 1, err);
+    ASSERT_TRUE(r);
+    const char* dump = std::getenv("XOPP_FILL_DUMP");
+    for (int i = 0; i < PATTERN_COUNT; ++i) {
+        FillStyle st;
+        st.pattern = static_cast<Pattern>(i);
+        st.opacity = 0.5;
+        auto e = makeFill(*r, st);
+        ASSERT_TRUE(e) << i;
+        EXPECT_FALSE(std::string(patternName(st.pattern)).empty());
+        if (e->getType() == ELEMENT_IMAGE) {
+            auto* img = static_cast<Image*>(e.get());
+            ASSERT_NE(img->getImage(), nullptr) << i;
+            if (dump) {
+                std::ofstream(std::string(dump) + "/fill-" + std::to_string(i) + ".png", std::ios::binary)
+                        << img->getBinaryData();
+            }
+        }
+    }
+    // the same region gives the same strokes (no surprises when redoing)
+    FillStyle hand;
+    hand.pattern = Pattern::HandHatch;
+    EXPECT_EQ(static_cast<Image*>(makeFill(*r, hand).get())->getBinaryData(),
+              static_cast<Image*>(makeFill(*r, hand).get())->getBinaryData());
+}

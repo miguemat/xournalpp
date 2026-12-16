@@ -6080,3 +6080,39 @@ msgstr "Ahí no hay ninguna región que rellenar"
 #: aula-ciencias
 msgid "Filled · click another region, Ctrl+Z to undo, Esc to leave"
 msgstr "Rellenado · clic en otra región, Ctrl+Z para deshacer, Esc para salir"
+
+#: aula-ciencias
+msgid "Hatching by hand"
+msgstr "Rayado a mano"
+
+#: aula-ciencias
+msgid "Cross-hatching by hand"
+msgstr "Rayado cruzado a mano"
+
+#: aula-ciencias
+msgid "Colored pencil"
+msgstr "Lápiz de color"
+
+#: aula-ciencias
+msgid "Crayon / chalk"
+msgstr "Crayón / tiza"
+
+#: aula-ciencias
+msgid "Marker"
+msgstr "Plumón"
+
+#: aula-ciencias
+msgid "Watercolor"
+msgstr "Acuarela"
+
+#: aula-ciencias
+msgid "Dots by hand"
+msgstr "Punteado a mano"
+
+#: aula-ciencias
+msgid "Mix like paint"
+msgstr "Mezclar como pintura"
+
+#: aula-ciencias
+msgid "Colors laid on top of each other mix like paint (yellow + cyan = green) instead of covering each other"
+msgstr "Los colores que se superponen se mezclan como pintura (amarillo + cian = verde) en lugar de taparse"

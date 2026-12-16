@@ -4,6 +4,7 @@
 #include <cmath>          // for sqrt, ceil
 #include <cstdint>        // for uint8_t
 #include <iterator>       // for next
+#include <random>         // for mt19937
 #include <unordered_map>  // for unordered_multimap
 
 #include <cairo.h>
@@ -20,6 +21,10 @@ namespace xoj::aula::fill {
 namespace {
 
 /// A binary image: 1 inside the region (or wall), 0 outside
+struct Rgba {
+    double r, g, b, a;
+};
+
 struct Grid {
     int w = 0, h = 0;
     std::vector<uint8_t> v;
@@ -257,6 +262,214 @@ void pathOf(cairo_t* cr, const Region& r) {
     }
 }
 
+/// The same "random" strokes each time the same region is filled (the result does not change when redone)
+auto seedOf(const Range& b) -> uint32_t {
+    return static_cast<uint32_t>(std::lround(b.minX * 7.31 + b.minY * 13.7 + b.maxX * 3.1 + b.maxY * 5.9)) * 2654435761U;
+}
+
+struct Rand {
+    std::mt19937 gen;
+    explicit Rand(uint32_t seed): gen(seed) {}
+    auto operator()(double a, double b) -> double { return std::uniform_real_distribution<double>(a, b)(gen); }
+};
+
+/**
+ * Back-and-forth strokes covering the box, as when coloring by hand: a zigzag at the given angle (degrees), whose
+ * turns are `step` apart and go a little beyond the box, with a small irregularity.
+ */
+void zigzag(cairo_t* cr, const Range& b, double angleDeg, double step, Rand& rnd) {
+    const double a = angleDeg * M_PI / 180;
+    const Point u(std::cos(a), std::sin(a));  // direction of the strokes
+    const Point n(-u.y, u.x);                 // direction in which the zigzag advances
+    const Point c((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+    const double half = std::hypot(b.getWidth(), b.getHeight()) / 2 + step;
+    bool forward = true;
+    bool first = true;
+    for (double t = -half; t <= half; t += step * rnd(0.75, 1.25)) {
+        const double reach = half * rnd(1.0, 1.08);
+        const double s = forward ? reach : -reach;
+        const double wob = rnd(-0.3, 0.3) * step;
+        const double x = c.x + n.x * (t + wob) + u.x * s;
+        const double y = c.y + n.y * (t + wob) + u.y * s;
+        if (first) {
+            cairo_move_to(cr, c.x + n.x * t - u.x * s, c.y + n.y * t - u.y * s);
+            first = false;
+        }
+        cairo_line_to(cr, x, y);
+        forward = !forward;
+    }
+}
+
+/// Lines across the box at an angle, each slightly wavy, of uneven spacing, width and strength
+void handLines(cairo_t* cr, const Range& b, double angleDeg, double sp, double width, Rgba color, Rand& rnd) {
+    const Point c((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+    const double half = std::hypot(b.getWidth(), b.getHeight()) / 2 + sp;
+    for (double t = -half; t <= half; t += sp * rnd(0.85, 1.15)) {
+        const double a = (angleDeg + rnd(-3, 3)) * M_PI / 180;
+        const Point u(std::cos(a), std::sin(a));
+        const Point n(-u.y, u.x);
+        const double phase = rnd(0, 2 * M_PI);
+        const double amp = sp * rnd(0.04, 0.12);
+        const double wave = rnd(25, 60);
+        // From edge to edge of the region (the region cuts them), each a little longer or shorter
+        const double start = -half * rnd(1.02, 1.12), end = half * rnd(1.02, 1.12);
+        bool first = true;
+        for (double s = start; s <= end; s += 3) {
+            const double off = t + amp * std::sin(phase + s / wave);
+            const double x = c.x + n.x * off + u.x * s;
+            const double y = c.y + n.y * off + u.y * s;
+            if (first) {
+                cairo_move_to(cr, x, y);
+                first = false;
+            } else {
+                cairo_line_to(cr, x, y);
+            }
+        }
+        cairo_set_line_width(cr, width * rnd(0.75, 1.5));
+        cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * rnd(0.55, 1.0));
+        cairo_stroke(cr);
+    }
+}
+
+/// Streaks of the paper's grain where a crayon skips: short gaps along the direction of the strokes
+void grainStreaks(cairo_t* cr, const Range& b, double density, double length, double angleDeg, Rand& rnd) {
+    cairo_save(cr);
+    cairo_set_operator(cr, CAIRO_OPERATOR_DEST_OUT);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    const int count = static_cast<int>(b.getWidth() * b.getHeight() * density);
+    for (int i = 0; i < count; ++i) {
+        const double a = (angleDeg + rnd(-8, 8)) * M_PI / 180;
+        const double l = length * rnd(0.4, 1.2);
+        const double x = rnd(b.minX, b.maxX), y = rnd(b.minY, b.maxY);
+        cairo_move_to(cr, x, y);
+        cairo_line_to(cr, x + l * std::cos(a), y + l * std::sin(a));
+        cairo_set_line_width(cr, rnd(0.3, 0.9));
+        cairo_set_source_rgba(cr, 0, 0, 0, rnd(0.35, 0.9));
+        cairo_stroke(cr);
+    }
+    cairo_restore(cr);
+}
+
+/// The grain of the paper: tiny gaps where the pencil or the crayon did not touch
+void grain(cairo_t* cr, const Range& b, double density, double size, Rand& rnd) {
+    cairo_save(cr);
+    cairo_set_operator(cr, CAIRO_OPERATOR_DEST_OUT);
+    const int count = static_cast<int>(b.getWidth() * b.getHeight() * density);
+    for (int i = 0; i < count; ++i) {
+        const double x = rnd(b.minX, b.maxX);
+        const double y = rnd(b.minY, b.maxY);
+        const double r = size * rnd(0.3, 1.0);
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, x, y, r, 0, 2 * M_PI);
+        cairo_set_source_rgba(cr, 0, 0, 0, rnd(0.25, 0.8));
+        cairo_fill(cr);
+    }
+    cairo_restore(cr);
+}
+
+void drawHandMade(cairo_t* cr, const FillStyle& st, const Region& region, Rgba color) {
+    const Range& b = region.bounds;
+    Rand rnd(seedOf(b));
+    const double sp = std::max(st.spacing, 1.0);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    switch (st.pattern) {
+        case Pattern::HandHatch:
+            handLines(cr, b, -50, sp, st.lineWidth, color, rnd);
+            break;
+        case Pattern::HandCrossHatch:
+            handLines(cr, b, -50, sp, st.lineWidth, color, rnd);
+            handLines(cr, b, 40, sp * 1.1, st.lineWidth, color, rnd);
+            break;
+        case Pattern::ColoredPencil:
+            // Two layers of back-and-forth strokes at slightly different angles, then the paper grain
+            for (int pass = 0; pass < 2; ++pass) {
+                zigzag(cr, b, -35 + pass * 12 + rnd(-3, 3), sp * 0.32, rnd);
+                cairo_set_line_width(cr, std::max(st.lineWidth * 1.4, 0.8));
+                cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * (pass ? 0.3 : 0.45));
+                cairo_stroke(cr);
+            }
+            grain(cr, b, 0.5, 0.45, rnd);
+            break;
+        case Pattern::Crayon: {
+            // Wide waxy strokes in one direction, with the streaks where the crayon skips over the paper
+            const double angle = -25 + rnd(-4, 4);
+            for (int pass = 0; pass < 3; ++pass) {
+                zigzag(cr, b, angle + rnd(-5, 5), sp * 0.4, rnd);
+                cairo_set_line_width(cr, std::max(st.lineWidth * 3.5, 2.4));
+                cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * 0.45);
+                cairo_stroke(cr);
+            }
+            grainStreaks(cr, b, 0.35, std::max(sp, 4.0), angle, rnd);
+            grain(cr, b, 0.25, 0.4, rnd);
+            break;
+        }
+        case Pattern::Marker: {
+            // Wide strokes: where two of them overlap, the ink is darker, as with a real marker
+            const double w = std::max(sp * 1.1, 4.0);
+            const Point c((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+            const double a = (-20 + rnd(-3, 3)) * M_PI / 180;
+            const Point u(std::cos(a), std::sin(a));
+            const Point n(-u.y, u.x);
+            const double half = std::hypot(b.getWidth(), b.getHeight()) / 2 + w;
+            cairo_set_line_width(cr, w);
+            for (double t = -half; t <= half; t += w * rnd(0.62, 0.78)) {
+                const double s0 = -half * rnd(1.0, 1.08), s1 = half * rnd(1.0, 1.08);
+                const double tilt = rnd(-0.008, 0.008) * half;
+                cairo_move_to(cr, c.x + n.x * t + u.x * s0, c.y + n.y * t + u.y * s0);
+                cairo_line_to(cr, c.x + n.x * (t + tilt) + u.x * s1, c.y + n.y * (t + tilt) + u.y * s1);
+                cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * 0.42);
+                cairo_stroke(cr);
+            }
+            break;
+        }
+        case Pattern::Watercolor: {
+            // An uneven wash: a light base, soft blotches, and darker edges where the pigment gathers
+            cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * 0.22);
+            cairo_paint(cr);
+            const double side = std::max(b.getWidth(), b.getHeight());
+            for (int i = 0; i < 28; ++i) {
+                const double x = rnd(b.minX, b.maxX), y = rnd(b.minY, b.maxY);
+                const double r = side * rnd(0.08, 0.3);
+                cairo_pattern_t* p = cairo_pattern_create_radial(x, y, 0, x, y, r);
+                const double alpha = color.a * rnd(0.04, 0.14);
+                cairo_pattern_add_color_stop_rgba(p, 0, color.r, color.g, color.b, alpha);
+                cairo_pattern_add_color_stop_rgba(p, 1, color.r, color.g, color.b, 0);
+                cairo_set_source(cr, p);
+                cairo_arc(cr, x, y, r, 0, 2 * M_PI);
+                cairo_fill(cr);
+                cairo_pattern_destroy(p);
+            }
+            for (double w: {9.0, 5.0, 2.5}) {
+                pathOf(cr, region);
+                cairo_set_line_width(cr, w);
+                cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * 0.12);
+                cairo_stroke(cr);
+            }
+            break;
+        }
+        case Pattern::Stipple: {
+            const double step = sp * 0.7;
+            const double r0 = std::max(st.lineWidth * 1.1, 0.5);
+            for (double y = b.minY; y <= b.maxY + step; y += step) {
+                for (double x = b.minX; x <= b.maxX + step; x += step) {
+                    if (rnd(0, 1) < 0.12) {
+                        continue;
+                    }
+                    cairo_new_sub_path(cr);
+                    cairo_arc(cr, x + rnd(-0.4, 0.4) * step, y + rnd(-0.4, 0.4) * step, r0 * rnd(0.6, 1.5), 0,
+                              2 * M_PI);
+                }
+            }
+            cairo_set_source_rgba(cr, color.r, color.g, color.b, color.a * 0.85);
+            cairo_fill(cr);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
 void drawPattern(cairo_t* cr, const FillStyle& st, const Range& b) {
     const double sp = std::max(st.spacing, 1.0);
     cairo_set_line_width(cr, st.lineWidth);
@@ -310,6 +523,8 @@ void drawPattern(cairo_t* cr, const FillStyle& st, const Range& b) {
             horizontal();
             vertical();
             break;
+        default:
+            return;
         case Pattern::Dots: {
             // Staggered rows, as in a printed dot screen
             const double r = std::max({st.lineWidth * 1.3, sp * 0.13, 0.5});
@@ -326,6 +541,50 @@ void drawPattern(cairo_t* cr, const FillStyle& st, const Range& b) {
         }
     }
     cairo_stroke(cr);
+}
+
+auto crc32(const std::string& data, size_t from, size_t len) -> uint32_t {
+    static uint32_t table[256];
+    static bool ready = false;
+    if (!ready) {
+        for (uint32_t n = 0; n < 256; ++n) {
+            uint32_t c = n;
+            for (int k = 0; k < 8; ++k) {
+                c = (c & 1) ? 0xedb88320U ^ (c >> 1) : c >> 1;
+            }
+            table[n] = c;
+        }
+        ready = true;
+    }
+    uint32_t c = 0xffffffffU;
+    for (size_t i = from; i < from + len; ++i) {
+        c = table[(c ^ static_cast<unsigned char>(data[i])) & 0xff] ^ (c >> 8);
+    }
+    return c ^ 0xffffffffU;
+}
+
+/// A PNG file with a text chunk keyword = value right after the header chunk
+auto withTextChunk(const std::string& png, const char* keyword, const char* value) -> std::string {
+    constexpr size_t HEADER_END = 8 + 4 + 4 + 13 + 4;  // signature + IHDR chunk
+    if (png.size() < HEADER_END) {
+        return png;
+    }
+    std::string chunk = "tEXt";
+    chunk += keyword;
+    chunk += '\0';
+    chunk += value;
+    const uint32_t len = static_cast<uint32_t>(chunk.size() - 4);
+    const uint32_t crc = crc32(chunk, 0, chunk.size());
+    std::string out = png.substr(0, HEADER_END);
+    for (int shift = 24; shift >= 0; shift -= 8) {
+        out += static_cast<char>((len >> shift) & 0xff);
+    }
+    out += chunk;
+    for (int shift = 24; shift >= 0; shift -= 8) {
+        out += static_cast<char>((crc >> shift) & 0xff);
+    }
+    out += png.substr(HEADER_END);
+    return out;
 }
 
 }  // namespace
@@ -348,9 +607,25 @@ auto patternName(Pattern p) -> const char* {
             return _("Grid");
         case Pattern::Dots:
             return _("Dots");
+        case Pattern::HandHatch:
+            return _("Hatching by hand");
+        case Pattern::HandCrossHatch:
+            return _("Cross-hatching by hand");
+        case Pattern::ColoredPencil:
+            return _("Colored pencil");
+        case Pattern::Crayon:
+            return _("Crayon / chalk");
+        case Pattern::Marker:
+            return _("Marker");
+        case Pattern::Watercolor:
+            return _("Watercolor");
+        case Pattern::Stipple:
+            return _("Dots by hand");
     }
     return "";
 }
+
+auto isHandMade(Pattern p) -> bool { return static_cast<int>(p) >= static_cast<int>(Pattern::HandHatch); }
 
 auto isBucketFill(const Stroke& s) -> bool { return s.getFill() >= 0 && s.getWidth() <= FILL_OUTLINE_WIDTH + 1e-6; }
 
@@ -412,6 +687,9 @@ auto makeFill(const Region& region, const FillStyle& st) -> ElementPtr {
         auto s = std::make_unique<Stroke>();
         s->setColor(st.color);
         s->setWidth(FILL_OUTLINE_WIDTH);
+        if (st.mix) {
+            s->setToolType(StrokeTool::HIGHLIGHTER);  // blended like the highlighter: colors mix like paint
+        }
         s->setFill(std::clamp(static_cast<int>(st.opacity * 255), 1, 255));
         const auto& outer = region.loops[0];
         for (const auto& p: outer) {
@@ -442,12 +720,18 @@ auto makeFill(const Region& region, const FillStyle& st) -> ElementPtr {
     pathOf(cr, region);
     cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
     cairo_clip(cr);
-    if (st.tint) {
-        Util::cairo_set_source_rgbi(cr, st.color, st.opacity * 0.35);
-        cairo_paint(cr);
+    const double strength = std::min(1.0, 0.25 + st.opacity);
+    if (isHandMade(st.pattern)) {
+        const auto rgb = Util::argb_to_GdkRGBA(st.color);
+        drawHandMade(cr, st, region, Rgba{rgb.red, rgb.green, rgb.blue, strength});
+    } else {
+        if (st.tint) {
+            Util::cairo_set_source_rgbi(cr, st.color, st.opacity * 0.35);
+            cairo_paint(cr);
+        }
+        Util::cairo_set_source_rgbi(cr, st.color, strength);
+        drawPattern(cr, st, b);
     }
-    Util::cairo_set_source_rgbi(cr, st.color, std::min(1.0, 0.25 + st.opacity));
-    drawPattern(cr, st, b);
     cairo_destroy(cr);
 
     std::string png;
@@ -459,6 +743,9 @@ auto makeFill(const Region& region, const FillStyle& st) -> ElementPtr {
             },
             &png);
     cairo_surface_destroy(surf);
+    if (st.mix) {
+        png = withTextChunk(png, Image::BLEND_KEYWORD, Image::BLEND_HIGHLIGHTER);
+    }
 
     auto img = std::make_unique<Image>();
     img->setImage(std::move(png));
@@ -496,6 +783,7 @@ void FillStyle::load(const fs::path& file) {
         lineWidth = std::clamp(readD("lineWidth", lineWidth), 0.2, 4.0);
         gapPx = std::clamp(readD("gapPx", gapPx), 0.0, 20.0);
         tint = readD("tint", tint ? 1 : 0) != 0;
+        mix = readD("mix", mix ? 1 : 0) != 0;
     }
     g_key_file_free(kf);
 }
@@ -509,6 +797,7 @@ void FillStyle::save(const fs::path& file) const {
     g_key_file_set_double(kf, GROUP, "lineWidth", lineWidth);
     g_key_file_set_double(kf, GROUP, "gapPx", gapPx);
     g_key_file_set_double(kf, GROUP, "tint", tint ? 1 : 0);
+    g_key_file_set_double(kf, GROUP, "mix", mix ? 1 : 0);
     g_key_file_save_to_file(kf, char_cast(file.u8string().c_str()), nullptr);
     g_key_file_free(kf);
 }

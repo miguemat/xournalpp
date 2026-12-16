@@ -71,6 +71,16 @@ public:
     /// Returns the raw data
     inline const std::string& getBinaryData() const { return data; }
 
+    /**
+     * Whether the image should be blended like a highlighter (it mixes with what is below, like paint).
+     * Set by a PNG text chunk "XoppBlend" = "highlighter" (made by the paint bucket); other programs ignore it.
+     */
+    bool blendsLikeHighlighter() const;
+
+    /// The keyword and value of that PNG text chunk
+    static constexpr const char* BLEND_KEYWORD = "XoppBlend";
+    static constexpr const char* BLEND_HIGHLIGHTER = "highlighter";
+
     [[maybe_unused]] GdkPixbufFormat* getImageFormat() const;
 
 public:

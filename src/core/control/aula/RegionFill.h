@@ -29,8 +29,28 @@ class Stroke;
 
 namespace xoj::aula::fill {
 
-enum class Pattern { Solid, DiagonalUp, DiagonalDown, CrossHatch, Horizontal, Vertical, Grid, Dots };
-constexpr int PATTERN_COUNT = 8;
+enum class Pattern {
+    Solid,
+    DiagonalUp,
+    DiagonalDown,
+    CrossHatch,
+    Horizontal,
+    Vertical,
+    Grid,
+    Dots,
+    // Hand-made looks, a little irregular, as on a real board or notebook
+    HandHatch,       ///< hatching by hand, wavy and uneven
+    HandCrossHatch,  ///< cross-hatching by hand
+    ColoredPencil,   ///< back-and-forth strokes with the grain of the paper
+    Crayon,          ///< wide grainy strokes (wax crayon, or chalk on a dark board)
+    Marker,          ///< wide translucent strokes, darker where they overlap
+    Watercolor,      ///< soft uneven color with darker edges
+    Stipple          ///< dots by hand, irregular
+};
+constexpr int PATTERN_COUNT = 15;
+
+/// Whether a pattern is one of the hand-made looks
+auto isHandMade(Pattern p) -> bool;
 
 /// Translated name of a pattern
 auto patternName(Pattern p) -> const char*;
@@ -43,6 +63,8 @@ struct FillStyle {
     double lineWidth = 0.8;  ///< of the lines of a pattern, in points
     bool tint = true;        ///< a light background of the same color under a pattern
     double gapPx = 4;        ///< gaps in the outline up to this size (screen pixels) are closed
+    /// Mix with the colors below like paint (yellow + cyan = green), as the highlighter does, instead of covering
+    bool mix = false;
 
     void load(const fs::path& file);
     void save(const fs::path& file) const;

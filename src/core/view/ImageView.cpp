@@ -23,7 +23,8 @@ void ImageView::draw(const Context& ctx) const {
         return;
     }
 
-    cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
+    // Fills of the paint bucket made to mix like paint are blended like the highlighter
+    cairo_set_operator(cr, image->blendsLikeHighlighter() ? ctx.highlighterOperator : CAIRO_OPERATOR_OVER);
     image->getTransformation().transformCairo(cr);
 
     cairo_set_source_surface(cr, img, 0, 0);
