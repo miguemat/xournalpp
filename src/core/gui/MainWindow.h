@@ -160,6 +160,14 @@ private:
 
     std::unique_ptr<XournalView> xournal;
     GtkWidget* winXournal = nullptr;
+    /// Overlay around winXournal, for the classroom tools drawn over the page
+    GtkWidget* canvasOverlay = nullptr;
+
+public:
+    GtkOverlay* getCanvasOverlay() const { return GTK_OVERLAY(canvasOverlay); }
+    GtkWidget* getCanvasWidget() const { return winXournal; }
+
+private:
     std::unique_ptr<ScrollHandling> scrollHandling;
 
     std::atomic_bool gtkTouchscreenScrollingEnabled{true};

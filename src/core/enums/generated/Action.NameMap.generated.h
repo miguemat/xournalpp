@@ -130,4 +130,10 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "endpoint-snapping-settings",
         "graph-function",
         "figure-library",
-        "save-selection-as-figure"};
+        "save-selection-as-figure",
+        "class-timer",
+        "random-student",
+        "roll-dice",
+        "screen-shade",
+        "spotlight",
+        "magnifier"};

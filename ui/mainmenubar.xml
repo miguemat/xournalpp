@@ -918,6 +918,34 @@
      <attribute name="action">win.save-selection-as-figure</attribute>
     </item>
    </section>
+   <section id="menuClassroomPresentation">
+    <item>
+     <attribute name="label" translatable="yes">Curtain</attribute>
+     <attribute name="action">win.screen-shade</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Spotlight</attribute>
+     <attribute name="action">win.spotlight</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Magnifier</attribute>
+     <attribute name="action">win.magnifier</attribute>
+    </item>
+   </section>
+   <section id="menuClassroomTools">
+    <item>
+     <attribute name="label" translatable="yes">Timer…</attribute>
+     <attribute name="action">win.class-timer</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Random Student…</attribute>
+     <attribute name="action">win.random-student</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Dice…</attribute>
+     <attribute name="action">win.roll-dice</attribute>
+    </item>
+   </section>
   </submenu>
   <submenu>
    <attribute name="label" translatable="yes">_Help</attribute>

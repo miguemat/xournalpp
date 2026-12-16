@@ -24,6 +24,8 @@
 #include "control/ocr/OcrLiveController.h"
 #include "control/tools/EndpointSnapping.h"  // for EndpointSnapSettings
 #include "gui/dialog/SnapSettingsDialog.h"  // for SnapSettingsDialog
+#include "gui/dialog/aula/ClassroomOverlays.h"    // for ClassroomOverlays
+#include "gui/dialog/aula/ClassroomTools.h"       // for showTimer...
 #include "gui/dialog/aula/FigureLibraryWindow.h"  // for FigureLibraryWindow
 #include "gui/dialog/aula/GraphDialog.h"     // for GraphDialog
 #include "gui/dialog/HandCursorDialog.h"
@@ -1205,6 +1207,51 @@ template <>
 struct ActionProperties<Action::SAVE_SELECTION_AS_FIGURE> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
         xoj::aula::FigureLibraryWindow::saveSelection(ctrl, ctrl->getGtkWindow());
+    }
+};
+
+template <>
+struct ActionProperties<Action::CLASS_TIMER> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { xoj::aula::showTimer(ctrl); }
+};
+
+template <>
+struct ActionProperties<Action::RANDOM_STUDENT> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { xoj::aula::showStudentPicker(ctrl); }
+};
+
+template <>
+struct ActionProperties<Action::ROLL_DICE> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { xoj::aula::showDice(ctrl); }
+};
+
+template <>
+struct ActionProperties<Action::SCREEN_SHADE> {
+    using state_type = bool;
+    static state_type initialState(Control*) { return false; }
+    static void callback(GSimpleAction* ga, GVariant* p, Control* ctrl) {
+        g_simple_action_set_state(ga, p);
+        xoj::aula::ClassroomOverlays::get(ctrl).setCurtain(g_variant_get_boolean(p));
+    }
+};
+
+template <>
+struct ActionProperties<Action::SPOTLIGHT> {
+    using state_type = bool;
+    static state_type initialState(Control*) { return false; }
+    static void callback(GSimpleAction* ga, GVariant* p, Control* ctrl) {
+        g_simple_action_set_state(ga, p);
+        xoj::aula::ClassroomOverlays::get(ctrl).setSpotlight(g_variant_get_boolean(p));
+    }
+};
+
+template <>
+struct ActionProperties<Action::MAGNIFIER> {
+    using state_type = bool;
+    static state_type initialState(Control*) { return false; }
+    static void callback(GSimpleAction* ga, GVariant* p, Control* ctrl) {
+        g_simple_action_set_state(ga, p);
+        xoj::aula::ClassroomOverlays::get(ctrl).setMagnifier(g_variant_get_boolean(p));
     }
 };
 

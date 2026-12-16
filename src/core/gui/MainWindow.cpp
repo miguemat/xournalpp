@@ -311,7 +311,13 @@ void MainWindow::initXournalWidget() {
 
     setGtkTouchscreenScrollingForDeviceMapping();
 
-    gtk_box_append(GTK_BOX(get("boxContents")), winXournal);
+    // The page area has its own overlay, for the classroom tools drawn over it (curtain, spotlight, magnifier)
+    canvasOverlay = gtk_overlay_new();
+    gtk_widget_set_hexpand(canvasOverlay, true);
+    gtk_widget_set_vexpand(canvasOverlay, true);
+    gtk_container_add(GTK_CONTAINER(canvasOverlay), winXournal);
+    gtk_box_append(GTK_BOX(get("boxContents")), canvasOverlay);
+    gtk_widget_show(canvasOverlay);
 
     scrollHandling = std::make_unique<ScrollHandling>(GTK_SCROLLED_WINDOW(winXournal));
 

@@ -188,6 +188,12 @@ enum class Action : size_t {
     GRAPH_FUNCTION,              ///< Opens the function plotter
     FIGURE_LIBRARY,              ///< Opens the library of figures
     SAVE_SELECTION_AS_FIGURE,    ///< Saves the selection in the library of figures
+    CLASS_TIMER,                 ///< Opens the countdown timer / stopwatch
+    RANDOM_STUDENT,              ///< Opens the random student picker
+    ROLL_DICE,                   ///< Opens the dice
+    SCREEN_SHADE,                ///< Action whose state is whether the curtain covers the page
+    SPOTLIGHT,                   ///< Action whose state is whether the spotlight is on
+    MAGNIFIER,                   ///< Action whose state is whether the magnifier is on
 
     // Keep this last value
     ENUMERATOR_COUNT
