@@ -186,6 +186,8 @@ enum class Action : size_t {
     ENDPOINT_SNAPPING,     ///< Action whose state is whether lines and shapes snap to the ends of strokes
     ENDPOINT_SNAPPING_SETTINGS,  ///< Opens the options of the snapping to strokes
     GRAPH_FUNCTION,              ///< Opens the function plotter
+    FIGURE_LIBRARY,              ///< Opens the library of figures
+    SAVE_SELECTION_AS_FIGURE,    ///< Saves the selection in the library of figures
 
     // Keep this last value
     ENUMERATOR_COUNT

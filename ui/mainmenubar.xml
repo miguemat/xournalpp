@@ -909,6 +909,14 @@
      <attribute name="label" translatable="yes">Plot a Function…</attribute>
      <attribute name="action">win.graph-function</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Figure Library…</attribute>
+     <attribute name="action">win.figure-library</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Save Selection as Figure…</attribute>
+     <attribute name="action">win.save-selection-as-figure</attribute>
+    </item>
    </section>
   </submenu>
   <submenu>
