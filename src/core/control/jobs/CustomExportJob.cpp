@@ -4,6 +4,7 @@
 #include <utility>  // for move
 
 #include "control/Control.h"                   // for Control
+#include "control/aula/PrintVersion.h"         // for makePrintVersion
 #include "control/jobs/BaseExportJob.h"        // for BaseExportJob::ExportType
 #include "control/jobs/ExportParameters.h"     // for ExportParameters
 #include "control/xojfile/XojExportHandler.h"  // for XojExportHandler
@@ -27,8 +28,18 @@ CustomExportJob::~CustomExportJob() = default;
 /**
  * Create one Graphics file per page
  */
+Document* CustomExportJob::documentToExport() {
+    if (!parameters->printVersion) {
+        return control->getDocument();
+    }
+    if (!printDocument) {
+        printDocument = xoj::aula::print::makePrintVersion(*control->getDocument(), &printHandler);
+    }
+    return printDocument.get();
+}
+
 void CustomExportJob::exportGraphics() {
-    ImageExport imgExport(control->getDocument(), filepath, parameters->format, parameters->backgroundType,
+    ImageExport imgExport(documentToExport(), filepath, parameters->format, parameters->backgroundType,
                           parameters->pageRanges);
     if (parameters->format == EXPORT_GRAPHICS_PNG) {
         imgExport.setQualityParameter(parameters->qualityParameter);
@@ -56,7 +67,7 @@ void CustomExportJob::run() {
     } else if (parameters->format == EXPORT_GRAPHICS_PDF) {
         // don't lock the page here for the whole flow, else we get a dead lock...
         // the ui is blocked, so there should be no changes...
-        Document* doc = control->getDocument();
+        Document* doc = documentToExport();
 
         std::unique_ptr<XojPdfExport> pdfe =
                 XojPdfExportFactory::createExport(doc, control, parameters->pdfExportBackend);

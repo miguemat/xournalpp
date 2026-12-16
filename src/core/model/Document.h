@@ -75,6 +75,12 @@ public:
 
     Document& operator=(const Document& doc);
 
+    /**
+     * A new document with the same PDF background and file paths as this one, but with the given pages (for
+     * example, modified copies of its pages). Used to export a version of the document without touching it.
+     */
+    auto copyWithPages(DocumentHandler* handler, std::vector<PageRef> newPages) const -> std::unique_ptr<Document>;
+
     void setFilepath(fs::path filepath);
     fs::path getFilepath() const;
     fs::path getPdfFilepath() const;

@@ -44,6 +44,7 @@
 
 #include "Control.h"       // for Control
 #include "ExportHelper.h"  // for exportImg, exportPdf
+#include "control/aula/PrintVersion.h"  // for convertPage
 #include "config-dev.h"    // for ERRORLOG_DIR
 #include "config-git.h"    // for GIT_BRANCH, GIT_ORIGIN_O...
 #include "config.h"        // for GETTEXT_PACKAGE, ENABLE_NLS
@@ -181,6 +182,15 @@ auto loadDocumentOrExit(const fs::path& filename, ExportBackgroundType exportBac
 }  // namespace
 
 
+/// Aula de ciencias: the loaded document is only used for the export, so it can be converted in place
+static void convertForWhitePaper(Document& doc, bool printVersion) {
+    if (printVersion) {
+        for (size_t i = 0; i < doc.getPageCount(); ++i) {
+            xoj::aula::print::convertPage(*doc.getPage(i));
+        }
+    }
+}
+
 /**
  * @brief Export the input file as a bunch of image files (one per page)
  * @param infile Path to the input file
@@ -201,8 +211,9 @@ auto loadDocumentOrExit(const fs::path& filename, ExportBackgroundType exportBac
  * Calls std::exit(-2) on failure opening the input file and std::exit(-3) on export failure
  */
 auto exportImg(fs::path infile, fs::path outfile, const char* range, const char* layerRange, int pngDpi, int pngWidth,
-               int pngHeight, ExportBackgroundType exportBackground) -> int {
+               int pngHeight, ExportBackgroundType exportBackground, bool printVersion) -> int {
     auto doc = loadDocumentOrExit(infile, exportBackground);
+    convertForWhitePaper(*doc, printVersion);
 
     try {
         ExportHelper::exportImg(doc.get(), outfile, range, layerRange, pngDpi, pngWidth, pngHeight, exportBackground);
@@ -260,8 +271,10 @@ auto saveDoc(fs::path infile, fs::path outfile) -> int {
  * Calls std::exit(-2) on failure opening the input file and std::exit(-3) on export failure
  */
 auto exportPdf(fs::path infile, fs::path outfile, const char* range, const char* layerRange,
-               ExportBackgroundType exportBackground, bool progressiveMode, PdfExportBackend backend) -> int {
+               ExportBackgroundType exportBackground, bool progressiveMode, PdfExportBackend backend,
+               bool printVersion) -> int {
     auto doc = loadDocumentOrExit(infile, exportBackground);
+    convertForWhitePaper(*doc, printVersion);
 
     try {
         ExportHelper::exportPdf(doc.get(), outfile, range, layerRange, exportBackground, progressiveMode, backend);
@@ -299,6 +312,7 @@ struct XournalMainPrivate {
     int exportPngHeight = -1;
     gboolean exportNoBackground = false;
     gboolean exportNoRuling = false;
+    gboolean exportPrintVersion = false;
     gboolean progressiveMode = false;
     gboolean disableAudio = false;
     gboolean attachMode = false;
@@ -538,7 +552,8 @@ auto on_handle_local_options(GApplication*, GVariantDict*, XMPtr app_data) -> gi
                             app_data->exportNoBackground ? EXPORT_BACKGROUND_NONE :
                             app_data->exportNoRuling     ? EXPORT_BACKGROUND_UNRULED :
                                                            EXPORT_BACKGROUND_ALL,
-                            app_data->progressiveMode, PdfExportBackend::fromString(app_data->exportPdfBackend));
+                            app_data->progressiveMode, PdfExportBackend::fromString(app_data->exportPdfBackend),
+                            app_data->exportPrintVersion);
                 },
                 "exportPdf");
     }
@@ -551,7 +566,8 @@ auto on_handle_local_options(GApplication*, GVariantDict*, XMPtr app_data) -> gi
                                      app_data->exportPngHeight,
                                      app_data->exportNoBackground ? EXPORT_BACKGROUND_NONE :
                                      app_data->exportNoRuling     ? EXPORT_BACKGROUND_UNRULED :
-                                                                    EXPORT_BACKGROUND_ALL);
+                                                                    EXPORT_BACKGROUND_ALL,
+                                     app_data->exportPrintVersion);
                 },
                 "exportImg");
     }
@@ -655,6 +671,11 @@ auto XournalMain::run(int argc, char** argv) -> int {
                       "                                       The exported file has transparent or white background,\n"
                       "                                       depending on what its format supports\n"),
                     0},
+            GOptionEntry{"export-print-version", 0, 0, G_OPTION_ARG_NONE, &app_data.exportPrintVersion,
+                         _("Export the version for white paper\n"
+                           "                                       Dark paper becomes white, chalk a plain line and light\n"
+                           "                                       colors a darker shade (images keep their colors)\n"),
+                         0},
             GOptionEntry{"export-no-ruling", 0, 0, G_OPTION_ARG_NONE, &app_data.exportNoRuling,
                          _("Export without ruling\n"
                            "                                       The exported file has no paper ruling\n"),

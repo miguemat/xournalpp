@@ -58,6 +58,7 @@ ExportDialog::ExportDialog(GladeSearchpath* gladeSearchPath, size_t currentPage,
         gtk_widget_set_visible(self->builder.get("cbQuality"), isPNG);
         gtk_widget_set_visible(self->builder.get("cbProgressiveMode"), isPDF);
         gtk_widget_set_visible(self->builder.get("boxPdfBackend"), isPDF);
+        gtk_widget_set_visible(self->builder.get("cbPrintVersion"), fmt != EXPORT_XOJ);
     };
     visibilityCb(GTK_COMBO_BOX(builder.get("cbtExportFormat")), this);
     g_signal_connect(builder.get("cbtExportFormat"), "changed", G_CALLBACK(visibilityCb), this);
@@ -197,5 +198,7 @@ void ExportDialog::onSuccessCallback(ExportDialog* self) {
                     gtk_combo_box_get_active(GTK_COMBO_BOX(self->builder.get("cbQuality")))),
             gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(self->builder.get("sbQualityValue"))));
     self->parameters->format = readFormat(GTK_COMBO_BOX(self->builder.get("cbtExportFormat")));
+    self->parameters->printVersion = self->parameters->format != EXPORT_XOJ &&
+                                     gtk_check_button_get_active(GTK_CHECK_BUTTON(self->builder.get("cbPrintVersion")));
     gtk_window_close(self->window.get());
 }

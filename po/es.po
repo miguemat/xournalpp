@@ -6120,3 +6120,21 @@ msgstr "Los colores que se superponen se mezclan como pintura (amarillo + cian =
 #: aula-ciencias
 msgid "chalk"
 msgstr "tiza"
+
+#: aula-ciencias
+msgid "Version for white paper (for printing)"
+msgstr "Versión para papel blanco (para imprimir)"
+
+#: aula-ciencias
+msgid "For pages written on a dark board: the paper becomes white, chalk becomes a plain line and light colors become a darker shade of the same color. Images keep their colors. The notebook is not changed."
+msgstr "Para páginas escritas en una pizarra oscura: el papel pasa a blanco, la tiza a línea continua y los colores claros a un tono más oscuro del mismo color. Las imágenes conservan sus colores. El cuaderno no cambia."
+
+#: aula-ciencias
+msgid ""
+"Export the version for white paper\n"
+"                                       Dark paper becomes white, chalk a plain line and light\n"
+"                                       colors a darker shade (images keep their colors)\n"
+msgstr ""
+"Exportar la versión para papel blanco\n"
+"                                       El papel oscuro pasa a blanco, la tiza a línea continua y\n"
+"                                       los colores claros a un tono más oscuro (las imágenes no cambian)\n"

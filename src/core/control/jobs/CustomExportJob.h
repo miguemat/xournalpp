@@ -14,10 +14,13 @@
 #include <memory>  // for unique_ptr
 #include <string>  // for string
 
+#include "model/DocumentHandler.h"  // for DocumentHandler
+
 #include "BaseExportJob.h"  // for BaseExportJob
 #include "filesystem.h"     // for path
 
 class Control;
+class Document;
 struct ExportParameters;
 
 class CustomExportJob: public BaseExportJob {
@@ -38,9 +41,15 @@ protected:
      */
     void exportGraphics();
 
+    /// The document to export: the open one, or its version for white paper
+    Document* documentToExport();
+
 
 private:
     std::unique_ptr<ExportParameters> parameters;
 
     std::string lastError;
+
+    DocumentHandler printHandler;
+    std::unique_ptr<Document> printDocument;
 };

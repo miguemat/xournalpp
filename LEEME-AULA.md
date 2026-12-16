@@ -236,6 +236,26 @@ Name: Mi paleta de biología
 200  30  30 Sangre oxigenada
 ```
 
+### 9. Exportar una pizarra oscura para papel blanco
+
+En **Archivo → Exportar como…** (Ctrl+E), la ventana de exportar tiene una casilla nueva: **Versión para papel
+blanco (para imprimir)**. Sirve para PDF, PNG y SVG. Solo cambia el archivo exportado: el cuaderno sigue con su
+pizarra verde o negra.
+
+| Elemento | En el archivo exportado |
+|---|---|
+| Color del papel | Pasa a blanco. Las cuadrículas y pautas vuelven a su color normal |
+| Trazo de tiza | Pasa a línea continua, con el mismo grosor y la misma presión |
+| Tinta y textos de color claro | Pasan a un tono más oscuro del mismo color: blanco → negro, gris claro → gris, amarillo → dorado, naranja → naranja oscuro, rosado → rosado intenso, celeste → azul, verde claro → verde, lila → morado. Los colores que ya se leen bien sobre blanco (rojo, azul, negro…) no cambian |
+| Resaltador y rellenos del bote de pintura | No cambian: son claros a propósito y sobre blanco se ven bien |
+| Imágenes pegadas (fotos, capturas) | No cambian |
+| Fórmulas LaTeX | No cambian. Si las escribiste en blanco, cámbiales el color antes de exportar |
+
+La opción rápida *Archivo → Exportar como PDF* no tiene casillas y exporta la pizarra tal como se ve.
+
+Desde la línea de comandos se usa `--export-print-version`, por ejemplo
+`xournalpp --create-pdf=clase.pdf --export-print-version clase.xopp`.
+
 ## Cómo generar el instalador de Windows
 
 1. En GitHub, haz un *fork* de `xournalpp/xournalpp` con tu cuenta.
@@ -261,7 +281,8 @@ Name: Mi paleta de biología
   `src/core/gui/XournalppCursor.cpp`; el imán en `src/core/control/tools/EndpointSnapping.*` (cálculo),
   `BaseShapeHandler.cpp` y `StrokeHandler.cpp` (uso), `src/core/view/overlays/SnapMarkers.*` (marcadores) y
   `src/core/gui/dialog/SnapSettingsDialog.*`; los fondos en `src/core/view/background/ScienceBackgroundViews.*`; la tiza en `src/core/view/ChalkTexture.*`,
-  `StrokeView.cpp` y `StrokeToolView.cpp` (estilo de línea `chalk` en `LineStyle`/`StrokeStyle`); las paletas en `palettes/`;
+  `StrokeView.cpp` y `StrokeToolView.cpp` (estilo de línea `chalk` en `LineStyle`/`StrokeStyle`); las paletas en `palettes/`; la versión para papel blanco en `src/core/control/aula/PrintVersion.*`
+  (la usan `CustomExportJob` y `XournalMain`);
   el menú Aula en `src/core/control/aula/` (expresiones, graficador, fórmulas, biblioteca, inserción) y
   `src/core/gui/dialog/aula/`. Las figuras incluidas se generan con `tools/aula/generar_figuras.py`.
 - `Control::addStrokeFinishedListener()` avisa cuando un trazo termina de añadirse a la página. Lo usa OCR en vivo
@@ -269,5 +290,5 @@ Name: Mi paleta de biología
 - Tests: `test/unit_tests/control/OcrLiveTest.cpp`, `EndpointSnappingTest.cpp`, `ExpressionTest.cpp`,
   `FigureLibraryTest.cpp`, `FormulaTest.cpp`, `CalculusTest.cpp`, `RegionFillTest.cpp`,
   `test/unit_tests/gui/HandCursorTest.cpp` y nuevas pruebas en `LoadHandlerTest.cpp`, `ObjectIOStreamTest.cpp`,
-  `StrokeStyleTest.cpp` y `ColorPaletteTest.cpp`.
-  En Linux pasan 200 de 200 con AddressSanitizer y UBSan.
+  `StrokeStyleTest.cpp`, `ColorPaletteTest.cpp` y `PrintVersionTest.cpp`.
+  En Linux pasan 206 de 206 con AddressSanitizer y UBSan.

@@ -481,6 +481,21 @@ auto Document::operator=(const Document& doc) -> Document& {
     return *this;
 }
 
+auto Document::copyWithPages(DocumentHandler* handler, std::vector<PageRef> newPages) const
+        -> std::unique_ptr<Document> {
+    auto copy = std::make_unique<Document>(handler);
+    copy->pdfDocument = this->pdfDocument;
+    copy->password = this->password;
+    copy->pdfFilepath = this->pdfFilepath;
+    copy->filepath = this->filepath;
+    copy->attachPdf = this->attachPdf;
+    copy->pathStorageMode = this->pathStorageMode;
+    copy->pages = std::move(newPages);
+    copy->indexPdfPages();
+    copy->updateIndexPageNumbers();
+    return copy;
+}
+
 void Document::setCreateBackupOnSave(bool backup) { this->createBackupOnSave = backup; }
 
 auto Document::shouldCreateBackupOnSave() const -> bool { return this->createBackupOnSave; }

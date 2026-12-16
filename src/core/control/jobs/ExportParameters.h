@@ -74,4 +74,6 @@ struct ExportParameters {
     RasterImageQualityParameter qualityParameter;
     PageRangeVector pageRanges;
     ExportFormat format;
+    /// Aula de ciencias: export the version for white paper (see control/aula/PrintVersion.h)
+    bool printVersion = false;
 };
