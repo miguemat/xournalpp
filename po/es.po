@@ -5996,3 +5996,87 @@ msgstr "Recta tangente que recorre la curva, área bajo la curva, sumas de Riema
 #: aula-ciencias
 msgid "Animate Derivative and Integral…"
 msgstr "Animar derivada e integral…"
+
+#: aula-ciencias
+msgid "Paint Bucket (Fill Regions)"
+msgstr "Bote de pintura (rellenar regiones)"
+
+#: aula-ciencias
+msgid "Paint bucket"
+msgstr "Bote de pintura"
+
+#: aula-ciencias
+msgid "Solid"
+msgstr "Sólido"
+
+#: aula-ciencias
+msgid "Diagonal lines ╱"
+msgstr "Líneas diagonales ╱"
+
+#: aula-ciencias
+msgid "Diagonal lines ╲"
+msgstr "Líneas diagonales ╲"
+
+#: aula-ciencias
+msgid "Cross-hatching ╳"
+msgstr "Rayado cruzado ╳"
+
+#: aula-ciencias
+msgid "Horizontal lines"
+msgstr "Líneas horizontales"
+
+#: aula-ciencias
+msgid "Vertical lines"
+msgstr "Líneas verticales"
+
+#: aula-ciencias
+msgid "Dots"
+msgstr "Puntos"
+
+#: aula-ciencias
+msgid "Color of the fill"
+msgstr "Color del relleno"
+
+#: aula-ciencias
+msgid "Opacity"
+msgstr "Opacidad"
+
+#: aula-ciencias
+msgid "Spacing (mm)"
+msgstr "Separación (mm)"
+
+#: aula-ciencias
+msgid "Distance between the lines or the dots of the pattern"
+msgstr "Distancia entre las líneas o los puntos del sombreado"
+
+#: aula-ciencias
+msgid "Close gaps"
+msgstr "Cerrar huecos"
+
+#: aula-ciencias
+msgid "Openings in the outline up to this size (screen pixels) count as closed"
+msgstr "Las aberturas del contorno de hasta este tamaño (píxeles de pantalla) cuentan como cerradas"
+
+#: aula-ciencias
+msgid "Leave the paint bucket (Esc)"
+msgstr "Salir del bote de pintura (Esc)"
+
+#: aula-ciencias
+msgid "Click inside a closed region to fill it · Ctrl+Z undoes · Esc leaves"
+msgstr "Haz clic dentro de una región cerrada para rellenarla · Ctrl+Z deshace · Esc sale"
+
+#: aula-ciencias
+msgid "Click on a page"
+msgstr "Haz clic sobre una página"
+
+#: aula-ciencias
+msgid "That is a line: click inside the region"
+msgstr "Eso es una línea: haz clic dentro de la región"
+
+#: aula-ciencias
+msgid "There is no region to fill there"
+msgstr "Ahí no hay ninguna región que rellenar"
+
+#: aula-ciencias
+msgid "Filled · click another region, Ctrl+Z to undo, Esc to leave"
+msgstr "Rellenado · clic en otra región, Ctrl+Z para deshacer, Esc para salir"

@@ -926,6 +926,12 @@
      <attribute name="action">win.save-selection-as-figure</attribute>
     </item>
    </section>
+   <section id="menuClassroomFill">
+    <item>
+     <attribute name="label" translatable="yes">Paint Bucket (Fill Regions)</attribute>
+     <attribute name="action">win.paint-bucket</attribute>
+    </item>
+   </section>
    <section id="menuClassroomPresentation">
     <item>
      <attribute name="label" translatable="yes">Curtain</attribute>

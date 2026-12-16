@@ -197,6 +197,7 @@ enum class Action : size_t {
     INK_REPLAY,                  ///< Replays the writing of the current page
     SYMBOLS_PANEL,               ///< Opens the symbols and formulas
     CALCULUS_ANIMATION,          ///< Opens the animations of the derivative and the integral
+    PAINT_BUCKET,                ///< Action whose state is whether the paint bucket is on
 
     // Keep this last value
     ENUMERATOR_COUNT

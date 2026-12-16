@@ -30,6 +30,7 @@
 #include "gui/dialog/aula/FigureLibraryWindow.h"  // for FigureLibraryWindow
 #include "gui/dialog/aula/GraphDialog.h"     // for GraphDialog
 #include "gui/dialog/aula/InkReplayWindow.h"  // for InkReplayWindow
+#include "gui/dialog/aula/PaintBucket.h"      // for PaintBucket
 #include "gui/dialog/aula/SymbolsWindow.h"    // for showSymbols
 #include "gui/dialog/HandCursorDialog.h"
 #include "gui/dialog/OcrLiveDialog.h"
@@ -1276,6 +1277,16 @@ struct ActionProperties<Action::CALCULUS_ANIMATION> {
         spec.xMin = -3;
         spec.xMax = 3;
         xoj::aula::CalculusWindow::show(ctrl, spec);
+    }
+};
+
+template <>
+struct ActionProperties<Action::PAINT_BUCKET> {
+    using state_type = bool;
+    static state_type initialState(Control*) { return false; }
+    static void callback(GSimpleAction* ga, GVariant* p, Control* ctrl) {
+        g_simple_action_set_state(ga, p);
+        xoj::aula::PaintBucket::get(ctrl).setActive(g_variant_get_boolean(p));
     }
 };
 
