@@ -32,6 +32,8 @@ private:
     GtkCheckButton* midpointsCheck;
     GtkCheckButton* tangentsCheck;
     GtkCheckButton* linesCheck;
+    GtkCheckButton* intersectionsCheck;
+    GtkCheckButton* measuresCheck;
     GtkCheckButton* markersCheck;
     GtkCheckButton* recognizedCheck;
     GtkSpinButton* radiusSpin;

@@ -51,11 +51,16 @@ SnapSettingsDialog::SnapSettingsDialog(GladeSearchpath*) {
                               _("For lines and arrows: the point where the line touches a curve, and, from a point "
                                 "on a stroke, its tangent, its extension and its perpendicular."),
                               s.tangents);
+    intersectionsCheck = makeCheck(box, _("Intersections"), _("Points where two strokes cross."), s.intersections);
     linesCheck = makeCheck(box, _("Anywhere on a stroke"),
                            _("When no notable point is near, attract to the stroke itself."), s.snapToLines);
     markersCheck = makeCheck(box, _("Show the points"),
                              _("Mark the notable points near the pen while drawing, and name the one in use."),
                              s.showMarkers);
+    measuresCheck = makeCheck(box, _("Show measurements while drawing"),
+                              _("Length and angle of lines (and angle with the line they start from), size of "
+                                "rectangles and radius of circles. Works without the magnet too."),
+                              s.showMeasurements);
     recognizedCheck = makeCheck(box, _("Also for freehand lines"),
                                 _("With the shape recognizer, the ends of a recognized straight line are "
                                   "attracted too."),
@@ -95,6 +100,8 @@ void SnapSettingsDialog::apply() {
     s.midpointsAndCenters = gtk_check_button_get_active(midpointsCheck);
     s.tangents = gtk_check_button_get_active(tangentsCheck);
     s.snapToLines = gtk_check_button_get_active(linesCheck);
+    s.intersections = gtk_check_button_get_active(intersectionsCheck);
+    s.showMeasurements = gtk_check_button_get_active(measuresCheck);
     s.showMarkers = gtk_check_button_get_active(markersCheck);
     s.recognizedLines = gtk_check_button_get_active(recognizedCheck);
     s.radiusPx = gtk_spin_button_get_value(radiusSpin);

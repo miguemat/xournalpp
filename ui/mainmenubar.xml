@@ -902,6 +902,15 @@
     </item>
    </section>
   </submenu>
+  <submenu id="menuClassroom">
+   <attribute name="label" translatable="yes">C_lassroom</attribute>
+   <section id="menuClassroomContent">
+    <item>
+     <attribute name="label" translatable="yes">Plot a Function…</attribute>
+     <attribute name="action">win.graph-function</attribute>
+    </item>
+   </section>
+  </submenu>
   <submenu>
    <attribute name="label" translatable="yes">_Help</attribute>
    <attribute name="accel">&lt;Ctrl&gt;h</attribute>

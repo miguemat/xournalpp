@@ -2,6 +2,8 @@
 
 #include <cmath>  // for hypot, M_PI
 
+#include <pango/pangocairo.h>  // for pango_cairo_create_layout
+
 #include "util/raii/CairoWrappers.h"  // for CairoSaveGuard
 
 namespace xoj::view {
@@ -18,6 +20,17 @@ constexpr Rgba ACTIVE{1.0, 0.45, 0.0, 1.0};
 constexpr Rgba HALO{1.0, 1.0, 1.0, 0.85};
 
 void setColor(cairo_t* cr, const Rgba& c) { cairo_set_source_rgba(cr, c.r, c.g, c.b, c.a); }
+
+/// A text layout of the given size in user units (Pango finds a font for every symbol, such as ∠ or ⊥)
+auto makeLayout(cairo_t* cr, const char* text, double size) -> PangoLayout* {
+    PangoLayout* layout = pango_cairo_create_layout(cr);
+    PangoFontDescription* desc = pango_font_description_from_string("Sans Bold");
+    pango_font_description_set_absolute_size(desc, size * PANGO_SCALE);
+    pango_layout_set_font_description(layout, desc);
+    pango_font_description_free(desc);
+    pango_layout_set_text(layout, text, -1);
+    return layout;
+}
 
 /// The path of the symbol of a kind of point, centered on p, of half-size h
 void symbolPath(cairo_t* cr, const SnapPoint& sp, double h) {
@@ -40,6 +53,12 @@ void symbolPath(cairo_t* cr, const SnapPoint& sp, double h) {
             cairo_line_to(cr, x + h * 1.5, y);
             cairo_move_to(cr, x, y - h * 1.5);
             cairo_line_to(cr, x, y + h * 1.5);
+            break;
+        case SnapKind::Intersection:  // ×
+            cairo_move_to(cr, x - h, y - h);
+            cairo_line_to(cr, x + h, y + h);
+            cairo_move_to(cr, x + h, y - h);
+            cairo_line_to(cr, x - h, y + h);
             break;
         case SnapKind::Tangent:
         case SnapKind::TangentLine:  // circle on a line, as in CAD programs
@@ -87,15 +106,16 @@ auto isGuide(SnapKind k) -> bool {
 
 void drawLabel(cairo_t* cr, const SnapPoint& sp, double px) {
     const char* text = xoj::snapping::snapKindName(sp.kind);
-    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-    cairo_set_font_size(cr, 12 * px);
-    cairo_text_extents_t ext;
-    cairo_text_extents(cr, text, &ext);
+    PangoLayout* layout = makeLayout(cr, text, 12 * px);
+    int tw = 0, th = 0;
+    pango_layout_get_size(layout, &tw, &th);
+    const double w = tw / static_cast<double>(PANGO_SCALE);
+    const double h = th / static_cast<double>(PANGO_SCALE);
     const double x = sp.p.x + 12 * px;
-    const double y = sp.p.y + 24 * px;
+    const double y = sp.p.y + 12 * px;
     const double pad = 4 * px;
     cairo_new_path(cr);
-    cairo_rectangle(cr, x - pad, y + ext.y_bearing - pad, ext.x_advance + 2 * pad, ext.height + 2 * pad);
+    cairo_rectangle(cr, x - pad, y - pad, w + 2 * pad, h + 2 * pad);
     cairo_set_source_rgba(cr, 1, 1, 1, 0.9);
     cairo_fill_preserve(cr);
     setColor(cr, ACTIVE);
@@ -103,7 +123,8 @@ void drawLabel(cairo_t* cr, const SnapPoint& sp, double px) {
     cairo_stroke(cr);
     cairo_move_to(cr, x, y);
     cairo_set_source_rgb(cr, 0.25, 0.12, 0);
-    cairo_show_text(cr, text);
+    pango_cairo_show_layout(cr, layout);
+    g_object_unref(layout);
 }
 }  // namespace
 
@@ -162,6 +183,42 @@ void drawSnapMarkers(cairo_t* cr, const xoj::snapping::SnapResult& info, const s
         drawSymbol(cr, *sn, 5.5 * px, 2 * px, ACTIVE);
         drawLabel(cr, *sn, px);
     }
+}
+
+void drawMeasureLabel(cairo_t* cr, const std::string& text, const Point& anchor) {
+    if (text.empty()) {
+        return;
+    }
+    xoj::util::CairoSaveGuard guard(cr);
+    cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
+    cairo_set_dash(cr, nullptr, 0, 0);
+    double dx = 1, dy = 0;
+    cairo_user_to_device_distance(cr, &dx, &dy);
+    const double scale = std::hypot(dx, dy);
+    const double px = scale > 0 ? 1 / scale : 1;
+
+    PangoLayout* layout = makeLayout(cr, text.c_str(), 13 * px);
+    int tw = 0, th = 0;
+    pango_layout_get_size(layout, &tw, &th);
+    const double pad = 5 * px;
+    const double x = anchor.x + 14 * px;
+    const double y = anchor.y - 16 * px;
+    const double w = tw / static_cast<double>(PANGO_SCALE) + 2 * pad;
+    const double h = th / static_cast<double>(PANGO_SCALE) + 2 * pad;
+    const double r = 5 * px;
+    cairo_new_path(cr);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x + w - r, y - h + r, r, -M_PI / 2, 0);
+    cairo_arc(cr, x + w - r, y - r, r, 0, M_PI / 2);
+    cairo_arc(cr, x + r, y - r, r, M_PI / 2, M_PI);
+    cairo_arc(cr, x + r, y - h + r, r, M_PI, 3 * M_PI / 2);
+    cairo_close_path(cr);
+    cairo_set_source_rgba(cr, 0.13, 0.16, 0.22, 0.85);
+    cairo_fill(cr);
+    cairo_move_to(cr, x + pad, y - h + pad);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    pango_cairo_show_layout(cr, layout);
+    g_object_unref(layout);
 }
 
 }  // namespace xoj::view

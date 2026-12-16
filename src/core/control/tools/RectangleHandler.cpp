@@ -10,7 +10,9 @@
 
 
 RectangleHandler::RectangleHandler(Control* control, const PageRef& page, bool flipShift, bool flipControl):
-        BaseShapeHandler(control, page, flipShift, flipControl) {}
+        BaseShapeHandler(control, page, flipShift, flipControl) {
+    this->measureKind = MeasureKind::Box;
+}
 
 RectangleHandler::~RectangleHandler() = default;
 

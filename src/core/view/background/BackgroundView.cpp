@@ -10,6 +10,7 @@
 #include "GraphBackgroundView.h"                    // for GraphBackgroundView
 #include "ImageBackgroundView.h"                    // for ImageBackgroundView
 #include "IsoDottedBackgroundView.h"                // for IsoDottedBackgro...
+#include "ScienceBackgroundViews.h"                  // for PolarBackgroundView...
 #include "IsoGraphBackgroundView.h"                 // for IsoGraphBackgrou...
 #include "LinedBackgroundView.h"                    // for LinedBackgroundView
 #include "PdfBackgroundView.h"                      // for PdfBackgroundView
@@ -46,6 +47,18 @@ auto BackgroundView::createRuled(double width, double height, Color backgroundCo
             break;
         case PageTypeFormat::IsoDotted:
             res = std::make_unique<IsoDottedBackgroundView>(width, height, backgroundColor, pt.config);
+            break;
+        case PageTypeFormat::Polar:
+            res = std::make_unique<PolarBackgroundView>(width, height, backgroundColor, pt.config);
+            break;
+        case PageTypeFormat::SemiLog:
+            res = std::make_unique<LogBackgroundView>(width, height, backgroundColor, pt.config, false);
+            break;
+        case PageTypeFormat::LogLog:
+            res = std::make_unique<LogBackgroundView>(width, height, backgroundColor, pt.config, true);
+            break;
+        case PageTypeFormat::Hexagonal:
+            res = std::make_unique<HexagonalBackgroundView>(width, height, backgroundColor, pt.config);
             break;
         default:
             g_warning("BackgroundView::createForPage unknowntype: %d", static_cast<int>(pt.format));

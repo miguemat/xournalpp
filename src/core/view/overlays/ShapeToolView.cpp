@@ -36,6 +36,7 @@ void ShapeToolView::draw(cairo_t* cr) const {
     if (xoj::snapping::EndpointSnapSettings::instance().showMarkers) {
         drawSnapMarkers(cr, toolHandler->getSnapInfo(), toolHandler->getStartSnap(), toolHandler->getStartPoint());
     }
+    drawMeasureLabel(cr, toolHandler->getMeasureLabel(), toolHandler->getMeasureAnchor());
 }
 
 bool ShapeToolView::isViewOf(const OverlayBase* overlay) const { return overlay == this->toolHandler; }

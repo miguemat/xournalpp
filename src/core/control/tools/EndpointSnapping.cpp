@@ -2,7 +2,9 @@
 
 #include <algorithm>  // for clamp, sort, any_of
 #include <cmath>      // for hypot
+#include <cstdio>     // for snprintf
 #include <limits>     // for numeric_limits
+#include <tuple>      // for tuple
 
 #include <glib.h>  // for GKeyFile
 
@@ -120,6 +122,7 @@ void addPointCandidates(const Polyline& line, const SnapQuery& q, std::vector<Sn
             SnapPoint sp{plain(line.pts[i]), SnapKind::Endpoint};
             if (line.n == 2) {
                 sp.dir = unit(sub(line.pts[1], line.pts[0]));
+                sp.away = unit(sub(line.pts[1 - i], line.pts[i]));
             }
             out.push_back(sp);
         }
@@ -142,9 +145,10 @@ void addPointCandidates(const Polyline& line, const SnapQuery& q, std::vector<Sn
                 out.push_back({line.center(), SnapKind::Center});
             }
         } else {
-            out.push_back({plain(line.pts.front()), SnapKind::Endpoint, line.tangentAt(0), true});
-            out.push_back({plain(line.pts[line.n - 1]), SnapKind::Endpoint, line.tangentAt(static_cast<long>(line.n) - 1),
-                           true});
+            const Point t0 = line.tangentAt(0);
+            const Point t1 = line.tangentAt(static_cast<long>(line.n) - 1);
+            out.push_back({plain(line.pts.front()), SnapKind::Endpoint, t0, true, t0});
+            out.push_back({plain(line.pts[line.n - 1]), SnapKind::Endpoint, t1, true, mul(t1, -1)});
         }
     }
 
@@ -168,6 +172,35 @@ void addPointCandidates(const Polyline& line, const SnapQuery& q, std::vector<Sn
             fi = fj;
         }
     }
+}
+
+/// Segments of a stroke that pass near p
+void nearSegments(const Polyline& line, size_t strokeIndex, const Point& p, double radius,
+                  std::vector<std::tuple<Point, Point, size_t>>& out) {
+    for (size_t i = 0; i < line.segmentCount(); ++i) {
+        const Point& a = line.at(static_cast<long>(i));
+        const Point& b = line.at(static_cast<long>(i) + 1);
+        if (distance(nearestOnSegment(a, b, p), p) <= radius) {
+            out.emplace_back(plain(a), plain(b), strokeIndex);
+        }
+    }
+}
+
+/// Crossing point of the segments [a, b] and [c, d], if they cross
+auto segmentIntersection(const Point& a, const Point& b, const Point& c, const Point& d) -> std::optional<Point> {
+    const Point r = sub(b, a);
+    const Point s = sub(d, c);
+    const double den = cross(r, s);
+    if (std::abs(den) < 1e-12) {
+        return std::nullopt;  // parallel
+    }
+    const Point ac = sub(c, a);
+    const double t = cross(ac, s) / den;
+    const double u = cross(ac, r) / den;
+    if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) {
+        return std::nullopt;
+    }
+    return add(a, mul(r, t));
 }
 
 /// The nearest point on the stroke, if within the radius
@@ -231,6 +264,8 @@ void EndpointSnapSettings::load(const fs::path& file) {
         tangents = readBool(kf, "tangents", tangents);
         showMarkers = readBool(kf, "showMarkers", showMarkers);
         recognizedLines = readBool(kf, "recognizedLines", recognizedLines);
+        intersections = readBool(kf, "intersections", intersections);
+        showMeasurements = readBool(kf, "showMeasurements", showMeasurements);
         radiusPx = std::clamp(readDouble(kf, "radiusPx", radiusPx), MIN_RADIUS, MAX_RADIUS);
     }
     g_key_file_free(kf);
@@ -244,6 +279,8 @@ void EndpointSnapSettings::save(const fs::path& file) const {
     g_key_file_set_boolean(kf, GROUP, "tangents", tangents);
     g_key_file_set_boolean(kf, GROUP, "showMarkers", showMarkers);
     g_key_file_set_boolean(kf, GROUP, "recognizedLines", recognizedLines);
+    g_key_file_set_boolean(kf, GROUP, "intersections", intersections);
+    g_key_file_set_boolean(kf, GROUP, "showMeasurements", showMeasurements);
     g_key_file_set_double(kf, GROUP, "radiusPx", radiusPx);
     GError* err = nullptr;
     if (!g_key_file_save_to_file(kf, char_cast(file.u8string().c_str()), &err)) {
@@ -272,6 +309,8 @@ auto snapKindName(SnapKind kind) -> const char* {
             return _("Midpoint");
         case SnapKind::Center:
             return _("Center");
+        case SnapKind::Intersection:
+            return _("Intersection");
         case SnapKind::Tangent:
             return _("Tangent");
         case SnapKind::TangentLine:
@@ -293,18 +332,46 @@ auto findSnap(const std::vector<const Stroke*>& strokes, const SnapQuery& q) -> 
     std::vector<SnapPoint> candidates;
     std::optional<SnapPoint> onLine;
     double onLineDist = q.radius;
+    std::vector<std::tuple<Point, Point, size_t>> segments;  // for the intersections
+    size_t strokeIndex = 0;
 
     for (const Stroke* stroke: strokes) {
+        strokeIndex++;
         const auto& pts = stroke->getPointVector();
         if (pts.size() < 2 || !isNear(*stroke, q.p, lookRadius)) {
             continue;
         }
         const Polyline line(pts);
         addPointCandidates(line, q, candidates);
+        if (q.intersections) {
+            nearSegments(line, strokeIndex, q.p, lookRadius, segments);
+        }
         if (q.snapToLines) {
             if (auto nl = nearestOnLine(line, q.p, onLineDist)) {
                 onLineDist = distance(nl->p, q.p);
                 onLine = nl;
+            }
+        }
+    }
+
+    // Crossing points of two different strokes (a stroke crossing itself is rarely wanted)
+    constexpr size_t MAX_SEGMENTS = 400;  // keeps the pen fluid on crowded pages
+    if (segments.size() <= MAX_SEGMENTS) {
+        for (size_t i = 0; i < segments.size(); ++i) {
+            for (size_t j = i + 1; j < segments.size(); ++j) {
+                const auto& [a, b, si] = segments[i];
+                const auto& [c, d, sj] = segments[j];
+                if (si == sj) {
+                    continue;
+                }
+                if (auto x = segmentIntersection(a, b, c, d)) {
+                    // Two lines that only touch at their ends already give an end point
+                    const bool atEnds = (distance(*x, a) < 1e-6 || distance(*x, b) < 1e-6) &&
+                                        (distance(*x, c) < 1e-6 || distance(*x, d) < 1e-6);
+                    if (!atEnds) {
+                        candidates.push_back({*x, SnapKind::Intersection});
+                    }
+                }
             }
         }
     }
@@ -316,7 +383,7 @@ auto findSnap(const std::vector<const Stroke*>& strokes, const SnapQuery& q) -> 
         if (d > q.radius) {
             continue;
         }
-        const double score = c.kind == SnapKind::Endpoint ? 0.8 * d : d;
+        const double score = c.kind == SnapKind::Endpoint || c.kind == SnapKind::Intersection ? 0.8 * d : d;
         if (score < bestScore) {
             bestScore = score;
             result.snap = c;
@@ -346,6 +413,44 @@ auto findSnap(const std::vector<const Stroke*>& strokes, const SnapQuery& q) -> 
         }
     }
     return result;
+}
+
+auto lengthCm(const Point& a, const Point& b) -> double { return distance(a, b) * 2.54 / 72.0; }
+
+auto angleDeg(const Point& a, const Point& b) -> double {
+    // The y axis of the page points down: a line going up has a positive angle, as on paper
+    double deg = std::atan2(-(b.y - a.y), b.x - a.x) * 180.0 / M_PI;
+    if (deg < 0) {
+        deg += 360;
+    }
+    if (deg >= 359.95) {
+        deg = 0;
+    }
+    return deg;
+}
+
+auto angleBetweenDeg(const Point& u, const Point& v) -> double {
+    const double nu = norm(u);
+    const double nv = norm(v);
+    if (nu < 1e-12 || nv < 1e-12) {
+        return 0;
+    }
+    return std::acos(std::clamp(dot(u, v) / (nu * nv), -1.0, 1.0)) * 180.0 / M_PI;
+}
+
+auto formatNumber(double value, int decimals) -> std::string {
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "%.*f", decimals, value);
+    std::string s(buf);
+    if (s == "-0" || s == "-0.0" || s == "-0.00") {
+        s = s.substr(1);
+    }
+    // Translators: the decimal separator of your language ("." or ",")
+    const std::string sep = C_("decimal separator", ".");
+    if (auto pos = s.find('.'); pos != std::string::npos && sep != ".") {
+        s.replace(pos, 1, sep);
+    }
+    return s;
 }
 
 auto findSnap(const Layer& layer, const SnapQuery& q) -> SnapResult {

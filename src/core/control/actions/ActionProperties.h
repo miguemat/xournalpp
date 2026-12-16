@@ -24,6 +24,7 @@
 #include "control/ocr/OcrLiveController.h"
 #include "control/tools/EndpointSnapping.h"  // for EndpointSnapSettings
 #include "gui/dialog/SnapSettingsDialog.h"  // for SnapSettingsDialog
+#include "gui/dialog/aula/GraphDialog.h"     // for GraphDialog
 #include "gui/dialog/HandCursorDialog.h"
 #include "gui/dialog/OcrLiveDialog.h"
 #include "gui/dialog/RenameLayerDialog.h"
@@ -1182,6 +1183,14 @@ template <>
 struct ActionProperties<Action::ENDPOINT_SNAPPING_SETTINGS> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
         xoj::popup::PopupWindowWrapper<xoj::snapping::SnapSettingsDialog> popup(ctrl->getGladeSearchPath());
+        popup.show(ctrl->getGtkWindow());
+    }
+};
+
+template <>
+struct ActionProperties<Action::GRAPH_FUNCTION> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        xoj::popup::PopupWindowWrapper<xoj::aula::GraphDialog> popup(ctrl->getGladeSearchPath(), ctrl);
         popup.show(ctrl->getGtkWindow());
     }
 };

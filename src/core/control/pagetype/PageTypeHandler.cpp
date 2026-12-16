@@ -37,6 +37,10 @@ PageTypeHandler::PageTypeHandler(GladeSearchpath* gladeSearchPath) {
         addPageTypeInfo(_("Dotted"), PageTypeFormat::Dotted, "", types);
         addPageTypeInfo(_("Isometric Dotted"), PageTypeFormat::IsoDotted, "", types);
         addPageTypeInfo(_("Isometric Graph"), PageTypeFormat::IsoGraph, "", types);
+        addPageTypeInfo(_("Polar"), PageTypeFormat::Polar, "", types);
+        addPageTypeInfo(_("Semi-logarithmic"), PageTypeFormat::SemiLog, "", types);
+        addPageTypeInfo(_("Logarithmic (log-log)"), PageTypeFormat::LogLog, "", types);
+        addPageTypeInfo(_("Hexagonal (chemistry)"), PageTypeFormat::Hexagonal, "", types);
     }
 
     // Special types
@@ -125,6 +129,18 @@ auto PageTypeHandler::getPageTypeFormatForString(std::string_view format) -> Pag
     if (format == "isograph") {
         return PageTypeFormat::IsoGraph;
     }
+    if (format == "polar") {
+        return PageTypeFormat::Polar;
+    }
+    if (format == "semilog") {
+        return PageTypeFormat::SemiLog;
+    }
+    if (format == "loglog") {
+        return PageTypeFormat::LogLog;
+    }
+    if (format == "hexagonal") {
+        return PageTypeFormat::Hexagonal;
+    }
     if (format == ":pdf") {
         return PageTypeFormat::Pdf;
     }
@@ -155,6 +171,14 @@ auto PageTypeHandler::getStringForPageTypeFormat(const PageTypeFormat& format) -
             return "isodotted";
         case PageTypeFormat::IsoGraph:
             return "isograph";
+        case PageTypeFormat::Polar:
+            return "polar";
+        case PageTypeFormat::SemiLog:
+            return "semilog";
+        case PageTypeFormat::LogLog:
+            return "loglog";
+        case PageTypeFormat::Hexagonal:
+            return "hexagonal";
         case PageTypeFormat::Pdf:
             return ":pdf";
         case PageTypeFormat::Image:

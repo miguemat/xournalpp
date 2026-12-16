@@ -16,6 +16,7 @@
 #pragma once
 
 #include <optional>  // for optional
+#include <string>    // for string
 #include <vector>    // for vector
 
 #include "model/Point.h"  // for Point
@@ -40,6 +41,10 @@ struct EndpointSnapSettings {
     bool showMarkers = true;
     /// Also snap the ends of the straight lines made by the shape recognizer (freehand)
     bool recognizedLines = true;
+    /// Attract to the crossing points of strokes
+    bool intersections = true;
+    /// Show the length and angle of lines, and the size of shapes, while drawing (works without the magnet too)
+    bool showMeasurements = true;
     /// Attraction radius, in screen pixels (it does not depend on the zoom)
     double radiusPx = 12;
 
@@ -60,6 +65,7 @@ enum class SnapKind {
     Endpoint,       ///< End of a line or corner of a shape
     Midpoint,       ///< Middle of a straight segment
     Center,         ///< Center of a closed shape (circle, ellipse, rectangle...)
+    Intersection,   ///< Crossing point of two strokes
     Tangent,        ///< Point where a line from the start point touches a curve as a tangent
     TangentLine,    ///< On the tangent of the stroke at the start point
     Extension,      ///< On the extension of the straight line that ends at the start point
@@ -77,6 +83,8 @@ struct SnapPoint {
     Point dir{0, 0};
     /// Whether the stroke at that point is a curve (a tangent makes sense) rather than a straight segment
     bool onCurve = false;
+    /// At the end of a stroke: unit direction from the end into the stroke, to measure the angle with a new line
+    Point away{0, 0};
 };
 
 struct SnapQuery {
@@ -86,6 +94,7 @@ struct SnapQuery {
     double radius = 10;
     bool midpointsAndCenters = true;
     bool snapToLines = true;
+    bool intersections = true;
     /// Start point of the line being drawn, for tangents and perpendiculars (nothing for a shape or a start point)
     std::optional<SnapPoint> from;
     bool tangents = true;
@@ -112,6 +121,15 @@ constexpr size_t MAX_SHAPE_POINTS = 8;
 auto findSnap(const std::vector<const Stroke*>& strokes, const SnapQuery& q) -> SnapResult;
 /// Same for the strokes of a layer
 auto findSnap(const Layer& layer, const SnapQuery& q) -> SnapResult;
+
+/// Length of a segment in centimeters (page coordinates are typographic points)
+auto lengthCm(const Point& a, const Point& b) -> double;
+/// Angle of the direction from a to b, in degrees, counterclockwise from the right, in [0, 360)
+auto angleDeg(const Point& a, const Point& b) -> double;
+/// Angle between two directions, in degrees, in [0, 180]
+auto angleBetweenDeg(const Point& u, const Point& v) -> double;
+/// A number with one decimal and the decimal separator of the user's language
+auto formatNumber(double value, int decimals = 1) -> std::string;
 
 /// Shorthand: only ends, corners and lines (kept for simple uses and tests)
 auto findSnapPoint(const std::vector<const Stroke*>& strokes, const Point& p, double radius, bool snapToLines)

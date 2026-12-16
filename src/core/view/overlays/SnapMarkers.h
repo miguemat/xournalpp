@@ -10,6 +10,7 @@
 #pragma once
 
 #include <optional>  // for optional
+#include <string>    // for string
 
 #include <cairo.h>  // for cairo_t
 
@@ -25,5 +26,8 @@ namespace xoj::view {
  */
 void drawSnapMarkers(cairo_t* cr, const xoj::snapping::SnapResult& info,
                      const std::optional<xoj::snapping::SnapPoint>& startSnap, const Point& start);
+
+/// Draw a live measurement ("5,2 cm · 30°") above and to the right of the anchor, with a fixed size on screen
+void drawMeasureLabel(cairo_t* cr, const std::string& text, const Point& anchor);
 
 }  // namespace xoj::view

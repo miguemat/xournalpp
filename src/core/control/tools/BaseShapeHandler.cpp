@@ -41,6 +41,7 @@ void BaseShapeHandler::updateShape(bool isAltDown, bool isShiftDown, bool isCont
     std::swap(shape, this->shape);
     Range repaintRange = rg.unite(lastSnappingRange);
     lastSnappingRange = rg;
+    updateMeasure();
     repaintRange.addPadding(0.5 * this->stroke->getWidth());
     Range newMarkerRange = computeMarkerRange();
     repaintRange = repaintRange.unite(newMarkerRange).unite(markerRange);
@@ -116,6 +117,7 @@ auto BaseShapeHandler::snapToStrokes(const Point& p, double zoom, bool alt, bool
     q.p = p;
     q.radius = s.radiusPx / zoom;
     q.midpointsAndCenters = s.midpointsAndCenters;
+    q.intersections = s.intersections;
     q.snapToLines = s.snapToLines;
     q.tangents = s.tangents;
     if (asEnd && lineLike) {
@@ -128,11 +130,20 @@ auto BaseShapeHandler::snapToStrokes(const Point& p, double zoom, bool alt, bool
 void BaseShapeHandler::clearSnapMarkers() {
     snapInfo = {};
     startSnap.reset();
+    measureLabel.clear();
     markerRange = Range();
 }
 
 auto BaseShapeHandler::computeMarkerRange() const -> Range {
     Range rg;
+    const double px = 1.0 / std::max(lastZoom, 1e-3);
+    if (!measureLabel.empty()) {
+        // the measurement goes above and to the right of its anchor
+        rg.addPoint(measureAnchor.x, measureAnchor.y);
+        rg.addPoint(measureAnchor.x + (40 + 8.0 * static_cast<double>(measureLabel.size())) * px,
+                    measureAnchor.y - 46 * px);
+        rg.addPadding(8 * px);
+    }
     if (!xoj::snapping::EndpointSnapSettings::instance().showMarkers) {
         return rg;
     }
@@ -142,7 +153,6 @@ auto BaseShapeHandler::computeMarkerRange() const -> Range {
     if (startSnap) {
         rg.addPoint(startSnap->p.x, startSnap->p.y);
     }
-    const double px = 1.0 / std::max(lastZoom, 1e-3);
     if (const auto& sn = snapInfo.snap) {
         rg.addPoint(sn->p.x, sn->p.y);
         // the name of the point, to the right and below
@@ -162,10 +172,71 @@ auto BaseShapeHandler::computeMarkerRange() const -> Range {
 
 auto BaseShapeHandler::snapEndPoint(bool alt, bool withRotation) const -> Point {
     if (this->currPointOnStroke) {
-        return this->currPoint;
+        lastEndPoint = this->currPoint;
+    } else {
+        lastEndPoint = withRotation ? snappingHandler.snap(this->currPoint, this->startPoint, alt) :
+                                      snappingHandler.snapToGrid(this->currPoint, alt);
     }
-    return withRotation ? snappingHandler.snap(this->currPoint, this->startPoint, alt) :
-                          snappingHandler.snapToGrid(this->currPoint, alt);
+    return lastEndPoint;
+}
+
+namespace {
+/// Angles in whole degrees when they are whole (90°), otherwise with one decimal (37.5°)
+auto formatAngle(double deg) -> std::string {
+    const double rounded = std::round(deg);
+    if (std::abs(deg - rounded) < 0.05) {
+        return xoj::snapping::formatNumber(rounded == 360 ? 0 : rounded, 0) + "°";
+    }
+    return xoj::snapping::formatNumber(deg) + "°";
+}
+}  // namespace
+
+void BaseShapeHandler::updateMeasure() {
+    using namespace xoj::snapping;
+    measureLabel.clear();
+    if (!EndpointSnapSettings::instance().showMeasurements || shape.size() < 2) {
+        return;
+    }
+    const Point& a = startPoint;
+    const Point& b = lastEndPoint;
+    switch (measureKind) {
+        case MeasureKind::None:
+            return;
+        case MeasureKind::Line: {
+            if (std::hypot(b.x - a.x, b.y - a.y) < 1e-6) {
+                return;
+            }
+            measureLabel = formatNumber(lengthCm(a, b)) + " cm  ·  " + formatAngle(angleDeg(a, b));
+            // Angle with the stroke the line starts from
+            const Point v(b.x - a.x, b.y - a.y);
+            if (startSnap && std::hypot(startSnap->away.x, startSnap->away.y) > 0.5) {
+                measureLabel += "  ·  ∠ " + formatAngle(angleBetweenDeg(startSnap->away, v));
+            } else if (startSnap && std::hypot(startSnap->dir.x, startSnap->dir.y) > 0.5) {
+                double ang = angleBetweenDeg(startSnap->dir, v);
+                ang = std::min(ang, 180 - ang);
+                measureLabel += "  ·  ∠ " + formatAngle(ang);
+            }
+            measureAnchor = b;
+            break;
+        }
+        case MeasureKind::Box: {
+            const Point w(std::abs(b.x - a.x), std::abs(b.y - a.y));
+            measureLabel = formatNumber(w.x * 2.54 / 72) + " × " + formatNumber(w.y * 2.54 / 72) + " cm";
+            measureAnchor = b;
+            break;
+        }
+        case MeasureKind::Ellipse: {
+            const double w = lastSnappingRange.getWidth() * 2.54 / 72;
+            const double h = lastSnappingRange.getHeight() * 2.54 / 72;
+            if (std::abs(w - h) <= 0.01 * std::max(w, h)) {
+                measureLabel = "r = " + formatNumber(w / 2) + " cm";
+            } else {
+                measureLabel = formatNumber(w) + " × " + formatNumber(h) + " cm";
+            }
+            measureAnchor = Point(lastSnappingRange.maxX, lastSnappingRange.minY);
+            break;
+        }
+    }
 }
 
 void BaseShapeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zoom) {

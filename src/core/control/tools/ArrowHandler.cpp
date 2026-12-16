@@ -14,6 +14,7 @@
 ArrowHandler::ArrowHandler(Control* control, const PageRef& page, bool doubleEnded):
         BaseShapeHandler(control, page), doubleEnded(doubleEnded) {
     this->lineLike = true;
+    this->measureKind = MeasureKind::Line;
 }
 
 ArrowHandler::~ArrowHandler() = default;

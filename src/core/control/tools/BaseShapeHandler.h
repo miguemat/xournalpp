@@ -12,6 +12,7 @@
 #pragma once
 
 #include <optional>  // for optional
+#include <string>    // for string
 
 #include <memory>  // for shared_ptr
 #include <utility>  // for pair
@@ -73,6 +74,11 @@ public:
     const Point& getStartPoint() const { return startPoint; }
     /// Last zoom of an input event (markers have a fixed size on screen)
     double getLastZoom() const { return lastZoom; }
+    /// Live measurement of the shape (length and angle, size...), empty if none, and where to show it
+    const std::string& getMeasureLabel() const { return measureLabel; }
+    const Point& getMeasureAnchor() const { return measureAnchor; }
+
+    enum class MeasureKind { None, Line, Box, Ellipse };
 
 private:
     /**
@@ -129,6 +135,13 @@ protected:
     Range computeMarkerRange() const;
     /// Forget the snapping markers (before the view is blitted to the page buffer)
     void clearSnapMarkers();
+    /// Update measureLabel and measureAnchor from the current shape
+    void updateMeasure();
+    MeasureKind measureKind = MeasureKind::None;
+    std::string measureLabel;
+    Point measureAnchor;
+    /// End point of the shape after all snapping, set by snapEndPoint()
+    mutable Point lastEndPoint;
     /**
      * The end point of the shape: currPoint attracted to an existing stroke if it is near one, otherwise snapped
      * to the grid (and to the rotation if withRotation).

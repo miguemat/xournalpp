@@ -5310,3 +5310,180 @@ msgstr "Con el reconocedor de formas, también se pegan los extremos de una rect
 #: aula-ciencias
 msgid "Attraction distance (screen pixels)"
 msgstr "Distancia de atracción (píxeles de pantalla)"
+
+#: aula-ciencias
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
+#: aula-ciencias
+msgid "Intersection"
+msgstr "Intersección"
+
+#: aula-ciencias
+msgid "Intersections"
+msgstr "Intersecciones"
+
+#: aula-ciencias
+msgid "Points where two strokes cross."
+msgstr "Puntos donde se cruzan dos trazos."
+
+#: aula-ciencias
+msgid "Show measurements while drawing"
+msgstr "Mostrar medidas al dibujar"
+
+#: aula-ciencias
+msgid "Length and angle of lines (and angle with the line they start from), size of rectangles and radius of circles. Works without the magnet too."
+msgstr "Longitud y ángulo de las rectas (y ángulo con la recta de la que parten), tamaño de los rectángulos y radio de las circunferencias. Funciona también sin el imán."
+
+#: aula-ciencias
+msgid "Millimetre paper"
+msgstr "Papel milimetrado"
+
+#: aula-ciencias
+msgid "Millimetre paper with border"
+msgstr "Papel milimetrado con borde"
+
+#: aula-ciencias
+msgid "Polar"
+msgstr "Polar"
+
+#: aula-ciencias
+msgid "Semi-logarithmic"
+msgstr "Semilogarítmico"
+
+#: aula-ciencias
+msgid "Logarithmic (log-log)"
+msgstr "Logarítmico (log-log)"
+
+#: aula-ciencias
+msgid "Hexagonal (chemistry)"
+msgstr "Hexagonal (química)"
+
+#: aula-ciencias
+msgid "C_lassroom"
+msgstr "A_ula"
+
+#: aula-ciencias
+msgid "Plot a Function…"
+msgstr "Graficar una función…"
+
+#: aula-ciencias
+msgid "Plot a function"
+msgstr "Graficar una función"
+
+#: aula-ciencias
+msgid "Functions of x (one per line)"
+msgstr "Funciones de x (una por línea)"
+
+#: aula-ciencias
+msgid "Examples: 2x + 1   ·   x^2 - 3x   ·   sin(x)   ·   √x   ·   2^x   ·   1/x   ·   |x|"
+msgstr "Ejemplos: 2x + 1   ·   x^2 - 3x   ·   sen(x)   ·   √x   ·   2^x   ·   1/x   ·   |x|"
+
+#: aula-ciencias
+msgid "x from"
+msgstr "x desde"
+
+#: aula-ciencias
+msgid "to"
+msgstr "hasta"
+
+#: aula-ciencias
+msgid "y from"
+msgstr "y desde"
+
+#: aula-ciencias
+msgid "x to"
+msgstr "x hasta"
+
+#: aula-ciencias
+msgid "y to"
+msgstr "y hasta"
+
+#: aula-ciencias
+msgid "auto"
+msgstr "auto"
+
+#: aula-ciencias
+msgid "Width (cm)"
+msgstr "Ancho (cm)"
+
+#: aula-ciencias
+msgid "Height (cm)"
+msgstr "Alto (cm)"
+
+#: aula-ciencias
+msgid "Axis names"
+msgstr "Nombres de los ejes"
+
+#: aula-ciencias
+msgid "Grid"
+msgstr "Cuadrícula"
+
+#: aula-ciencias
+msgid "Numbers on the axes"
+msgstr "Números en los ejes"
+
+#: aula-ciencias
+msgid "Marks at multiples of π on the x axis (trigonometry)"
+msgstr "Marcas en múltiplos de π en el eje x (trigonometría)"
+
+#: aula-ciencias
+msgid "Write the equations"
+msgstr "Escribir las ecuaciones"
+
+#: aula-ciencias
+msgid "_Close"
+msgstr "_Cerrar"
+
+#: aula-ciencias
+msgid "_Insert in the page"
+msgstr "_Insertar en la página"
+
+#: aula-ciencias
+msgid "Preview"
+msgstr "Vista previa"
+
+#: aula-ciencias
+msgid "write a number"
+msgstr "escribe un número"
+
+#: aula-ciencias
+msgid "write a number, such as -5, 2,5 or 2π"
+msgstr "escribe un número, como -5, 2,5 o 2π"
+
+#: aula-ciencias
+msgid "The end of the x range must be greater than its start"
+msgstr "El final del rango de x debe ser mayor que su inicio"
+
+#: aula-ciencias
+msgid "The end of the y range must be greater than its start"
+msgstr "El final del rango de y debe ser mayor que su inicio"
+
+#: aula-ciencias
+msgid "Write at least one function, for example 2x + 1 or sin(x)"
+msgstr "Escribe al menos una función, por ejemplo 2x + 1 o sen(x)"
+
+#: aula-ciencias
+msgid "Unexpected symbol"
+msgstr "Símbolo inesperado"
+
+#: aula-ciencias
+msgid "Missing closing parenthesis"
+msgstr "Falta cerrar un paréntesis"
+
+#: aula-ciencias
+msgid "Missing closing |"
+msgstr "Falta cerrar |"
+
+#: aula-ciencias
+msgid "Unknown name"
+msgstr "Nombre desconocido"
+
+#: aula-ciencias
+msgid "The expression is incomplete"
+msgstr "La expresión está incompleta"
+
+#: aula-ciencias
+msgid "The expression is empty"
+msgstr "La expresión está vacía"

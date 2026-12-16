@@ -47,3 +47,29 @@ name=Graph with border (bold every 5th)
 format=graph
 config=m1=20,rm=1,bli=5,blw=1
 
+
+[millimetrePaper]
+name=Millimetre paper
+format=graph
+config=r1=2.834645669,bli=10,blw=0.9,lw=0.3
+
+[millimetrePaperBorder]
+name=Millimetre paper with border
+format=graph
+config=m1=28.34645669,rm=1,r1=2.834645669,bli=10,blw=0.9,lw=0.3
+
+[polar]
+name=Polar
+format=polar
+
+[semiLog]
+name=Semi-logarithmic
+format=semilog
+
+[logLog]
+name=Logarithmic (log-log)
+format=loglog
+
+[hexagonal]
+name=Hexagonal (chemistry)
+format=hexagonal

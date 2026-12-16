@@ -226,6 +226,7 @@ void StrokeHandler::snapRecognizedLine(Stroke& line, const Layer& layer) const {
     SnapQuery q;
     q.radius = radius;
     q.midpointsAndCenters = s.midpointsAndCenters;
+    q.intersections = s.intersections;
     q.snapToLines = s.snapToLines;
     q.tangents = s.tangents;
 

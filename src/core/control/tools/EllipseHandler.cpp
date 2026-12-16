@@ -11,7 +11,9 @@
 #include "util/Assert.h"
 
 EllipseHandler::EllipseHandler(Control* control, const PageRef& page, bool flipShift, bool flipControl):
-        BaseShapeHandler(control, page, flipShift, flipControl) {}
+        BaseShapeHandler(control, page, flipShift, flipControl) {
+    this->measureKind = MeasureKind::Ellipse;
+}
 
 EllipseHandler::~EllipseHandler() = default;
 

@@ -212,3 +212,35 @@ TEST(EndpointSnapping, nearbyPointsForTheMarkers) {
     EXPECT_NEAR(r.nearby[0].p.x, 100, 1e-6);  // nearest first
     EXPECT_NEAR(r.nearby[0].p.y, 0, 1e-6);
 }
+
+TEST(EndpointSnapping, intersectionOfTwoStrokes) {
+    auto a = makeStroke({Point(0, 0), Point(100, 100)});
+    auto b = makeStroke({Point(0, 100), Point(100, 0)});
+    std::vector<const Stroke*> strokes = {a.get(), b.get()};
+    auto r = findSnap(strokes, query(Point(53, 46)));
+    ASSERT_TRUE(r.snap.has_value());
+    EXPECT_EQ(r.snap->kind, SnapKind::Intersection);
+    EXPECT_NEAR(r.snap->p.x, 50, 1e-6);
+    EXPECT_NEAR(r.snap->p.y, 50, 1e-6);
+}
+
+TEST(EndpointSnapping, measurements) {
+    using namespace xoj::snapping;
+    // 72 points = 1 inch = 2.54 cm
+    EXPECT_NEAR(lengthCm(Point(0, 0), Point(72, 0)), 2.54, 1e-9);
+    EXPECT_NEAR(angleDeg(Point(0, 0), Point(10, 0)), 0, 1e-9);
+    EXPECT_NEAR(angleDeg(Point(0, 0), Point(0, -10)), 90, 1e-9);  // up on the page
+    EXPECT_NEAR(angleDeg(Point(0, 0), Point(-10, 10)), 225, 1e-9);
+    EXPECT_NEAR(angleBetweenDeg(Point(1, 0), Point(0, 1)), 90, 1e-9);
+    EXPECT_NEAR(angleBetweenDeg(Point(1, 0), Point(-1, 1)), 135, 1e-9);
+    EXPECT_EQ(formatNumber(2.54), "2.5");
+    EXPECT_EQ(formatNumber(-0.01), "0.0");
+}
+
+TEST(EndpointSnapping, endsKnowTheirDirectionIntoTheStroke) {
+    auto a = makeStroke({Point(0, 0), Point(100, 0)});
+    std::vector<const Stroke*> strokes = {a.get()};
+    auto r = findSnap(strokes, query(Point(98, 2)));
+    ASSERT_TRUE(r.snap.has_value());
+    EXPECT_NEAR(r.snap->away.x, -1, 1e-9);  // from (100,0) into the line
+}

@@ -185,6 +185,7 @@ enum class Action : size_t {
     HAND_CURSOR_SETTINGS,  ///< Opens the dialog of the "hand with pen" cursor
     ENDPOINT_SNAPPING,     ///< Action whose state is whether lines and shapes snap to the ends of strokes
     ENDPOINT_SNAPPING_SETTINGS,  ///< Opens the options of the snapping to strokes
+    GRAPH_FUNCTION,              ///< Opens the function plotter
 
     // Keep this last value
     ENUMERATOR_COUNT

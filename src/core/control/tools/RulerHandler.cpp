@@ -8,6 +8,7 @@ class XournalView;
 
 RulerHandler::RulerHandler(Control* control, const PageRef& page): BaseShapeHandler(control, page) {
     this->lineLike = true;
+    this->measureKind = MeasureKind::Line;
 }
 
 RulerHandler::~RulerHandler() = default;
